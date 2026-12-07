@@ -13,6 +13,8 @@ import SimulationPhet from "./components/SimulationPhet";
 import DataProcessing from "./components/DataProcessing";
 import PracticalResults from "./components/PracticalResults";
 import DiscussionTeacher from "./components/DiscussionTeacher";
+import ZoomConnect from "./components/ZoomConnect";
+
 
 import {
   Waves,
@@ -152,6 +154,12 @@ const adminNavigation = [
       { name: "Laporan Pembelajaran", icon: ChartNoAxesCombined },
     ],
   },
+  {
+  title: "RUANG DISKUSI",
+  items: [
+    { name: "Pertemuan Virtual", icon: Video },
+  ],
+},
   {
     title: "AKUN",
     items: [
@@ -520,7 +528,20 @@ const activeNavigation = isAdmin
       </p>
     </div>
   )
-  ) : activeMenu === "Forum Diskusi" ? (
+  ) : activeMenu === "Pertemuan Virtual" ? (
+  profile?.role === "guru" || profile?.role === "admin" ? (
+    <ZoomConnect profile={profile} />
+  ) : (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-bold text-slate-800">
+        Pertemuan Virtual
+      </h2>
+      <p className="mt-2 text-sm text-slate-500">
+        Silakan bergabung dengan pertemuan Zoom yang dijadwalkan guru.
+      </p>
+    </div>
+  )
+) : activeMenu === "Forum Diskusi" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <DiscussionTeacher profile={profile} />
   ) : (
