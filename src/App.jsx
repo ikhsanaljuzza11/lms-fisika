@@ -13,8 +13,7 @@ import SimulationPhet from "./components/SimulationPhet";
 import DataProcessing from "./components/DataProcessing";
 import PracticalResults from "./components/PracticalResults";
 import DiscussionTeacher from "./components/DiscussionTeacher";
-import ZoomConnect from "./components/ZoomConnect";
-
+import ZoomMeetingManager from "./components/ZoomMeetingManager";
 
 import {
   Waves,
@@ -530,7 +529,7 @@ const activeNavigation = isAdmin
   )
   ) : activeMenu === "Pertemuan Virtual" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
-    <ZoomConnect profile={profile} />
+    <ZoomMeetingManager profile={profile} />
   ) : (
     <div className="rounded-2xl bg-white p-6 shadow-sm">
       <h2 className="text-xl font-bold text-slate-800">
