@@ -20,6 +20,8 @@ import DiscussionPracticumStudent from "./components/DiscussionPracticumStudent"
 import DiscussionForumStudent from "./components/DiscussionForumStudent";
 import StudentQnA from "./components/StudentQnA";
 import LearningContentStudent from "./components/LearningContentStudent";
+import PracticalGuideStudent from "./components/PracticalGuideStudent";
+import LKPDStudent from "./components/LKPDStudent";
 
 import {
   Waves,
@@ -500,14 +502,7 @@ const activeNavigation = isAdmin
   profile?.role === "guru" || profile?.role === "admin" ? (
     <PracticalGuideTeacher profile={profile} />
   ) : (
-    <div className="rounded-2xl bg-white p-8 shadow-sm">
-      <h2 className="text-xl font-bold text-slate-800">
-        Panduan Praktikum
-      </h2>
-      <p className="mt-2 text-slate-600">
-        Panduan praktikum akan ditampilkan di sini.
-      </p>
-    </div>
+    <PracticalGuideStudent />
   )
 ) : activeMenu === "Simulasi PhET" ? (
   <SimulationPhet />
@@ -515,18 +510,14 @@ const activeNavigation = isAdmin
   <DataProcessing profile={profile} />
   ) : activeMenu === "Hasil Praktikum" ? (
   <PracticalResults profile={profile} />
-    ) : activeMenu === "LKPD Digital" ? (
+
+) : activeMenu === "LKPD Digital" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <LKPDTeacher profile={profile} />
   ) : (
-    <div className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold">LKPD Digital</h2>
-      <p className="mt-2 text-sm text-slate-500">
-        Halaman pengerjaan LKPD siswa akan dibuat pada tahap berikutnya.
-      </p>
-    </div>
+    <LKPDStudent profile={profile} />
   )
-  ) : activeMenu === "Pertemuan Virtual" ? (
+) : activeMenu === "Pertemuan Virtual" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <ZoomMeetingManager profile={profile} />
   ) : (
