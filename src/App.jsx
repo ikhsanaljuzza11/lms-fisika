@@ -18,6 +18,7 @@ import ZoomMeetingStudent from "./components/ZoomMeetingStudent";
 import DiscussionPracticumTeacher from "./components/DiscussionPracticumTeacher";
 import DiscussionPracticumStudent from "./components/DiscussionPracticumStudent";
 import DiscussionForumStudent from "./components/DiscussionForumStudent";
+import StudentQnA from "./components/StudentQnA";
 
 import {
   Waves,
@@ -550,7 +551,8 @@ const activeNavigation = isAdmin
   ) : (
     <DiscussionPracticumStudent profile={profile} />
   )
-
+) : activeMenu === "Tanya Jawab" ? (
+  <StudentQnA profile={profile} />
   ) : activeMenu === "Asesmen Diagnostik" ? (
     <DiagnosticAssessment
       profile={profile}
