@@ -19,6 +19,7 @@ import DiscussionPracticumTeacher from "./components/DiscussionPracticumTeacher"
 import DiscussionPracticumStudent from "./components/DiscussionPracticumStudent";
 import DiscussionForumStudent from "./components/DiscussionForumStudent";
 import StudentQnA from "./components/StudentQnA";
+import LearningContentStudent from "./components/LearningContentStudent";
 
 import {
   Waves,
@@ -489,18 +490,11 @@ const activeNavigation = isAdmin
   
   )
   ) : activeMenu === "Aktivitas Pembelajaran" ? (
-    profile?.role === "guru" || profile?.role === "admin" ? (
-      <LearningContentTeacher profile={profile} />
-    ) : (
-      <div className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-bold text-slate-800">
-          Aktivitas Pembelajaran
-        </h2>
-        <p className="mt-2 text-sm text-slate-500">
-          Halaman pembelajaran siswa sedang disiapkan.
-        </p>
-      </div>
-    )
+  profile?.role === "guru" || profile?.role === "admin" ? (
+    <LearningContentTeacher profile={profile} />
+  ) : (
+    <LearningContentStudent />
+  )
 
 ) : activeMenu === "Panduan Praktikum" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
