@@ -56,7 +56,7 @@ const navigation = [
     title: "DASHBOARD",
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
-      { name: "Aktivitas Belajar", icon: BookOpen },
+      { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
 {
@@ -134,7 +134,7 @@ const adminNavigation = [
     title: "MENU UTAMA",
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
-      { name: "Aktivitas Belajar", icon: BookOpen },
+      { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
   {
@@ -482,7 +482,7 @@ const activeNavigation = isAdmin
 
         {/* PAGE */}
         <div className="p-4 md:p-8">
-          {activeMenu === "Aktivitas Belajar" ? (
+          {activeMenu === "Perencanaan Pembelajaran" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <LearningActivityTeacher profile={profile} />
   ) : (
@@ -712,7 +712,7 @@ const activeNavigation = isAdmin
                   </p>
 
                   <button
-                    onClick={() => setActiveMenu("Aktivitas Belajar")}
+                    onClick={() => setActiveMenu("Perencanaan Pembelajaran")}
                     className="mt-6 flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-800 hover:bg-blue-50"
                   >
                     Mulai Belajar
@@ -814,7 +814,7 @@ const activeNavigation = isAdmin
                   </div>
 
                   <button
-                    onClick={() => setActiveMenu("Aktivitas Belajar")}
+                    onClick={() => setActiveMenu("Perencanaan Pembelajaran")}
                     className="text-xs font-bold text-blue-700"
                   >
                     Lihat Semua
@@ -845,7 +845,7 @@ const activeNavigation = isAdmin
                       </p>
 
                       <button
-                        onClick={() => setActiveMenu("Aktivitas Belajar")}
+                        onClick={() => setActiveMenu("Perencanaan Pembelajaran")}
                         className="mt-5 flex items-center gap-2 text-xs font-bold text-blue-700"
                       >
                         Pelajari Materi
