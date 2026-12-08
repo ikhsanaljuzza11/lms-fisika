@@ -14,6 +14,7 @@ import DataProcessing from "./components/DataProcessing";
 import PracticalResults from "./components/PracticalResults";
 import DiscussionTeacher from "./components/DiscussionTeacher";
 import ZoomMeetingManager from "./components/ZoomMeetingManager";
+import ZoomMeetingStudent from "./components/ZoomMeetingStudent";
 
 import {
   Waves,
@@ -531,14 +532,7 @@ const activeNavigation = isAdmin
   profile?.role === "guru" || profile?.role === "admin" ? (
     <ZoomMeetingManager profile={profile} />
   ) : (
-    <div className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold text-slate-800">
-        Pertemuan Virtual
-      </h2>
-      <p className="mt-2 text-sm text-slate-500">
-        Silakan bergabung dengan pertemuan Zoom yang dijadwalkan guru.
-      </p>
-    </div>
+    <ZoomMeetingStudent profile={profile} />
   )
 ) : activeMenu === "Forum Diskusi" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
