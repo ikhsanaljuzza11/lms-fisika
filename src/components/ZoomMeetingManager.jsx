@@ -1,11 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import ZoomConnect from "./ZoomConnect";
 
 export default function ZoomMeetingManager({ profile }) {
-  const [students, setStudents] = useState([]);
-  const [selectedStudents, setSelectedStudents] = useState([]);
   const [meetings, setMeetings] = useState([]);
 
   const [title, setTitle] = useState("");
@@ -13,125 +11,104 @@ export default function ZoomMeetingManager({ profile }) {
   const [scheduledAt, setScheduledAt] = useState("");
   const [duration, setDuration] = useState("60");
 
-  const [loadingStudents, setLoadingStudents] = useState(true);
-  const [creating, setCreating] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadingMeetings, setLoadingMeetings] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Mengambil daftar siswa dari tabel profiles.
-  const loadStudents = async () => {
-    setLoadingStudents(true);
-    setError("");
-
-    const { data, error: queryError } = await supabase
-      .from("profiles")
-      .select("id, display_name")
-      .eq("role", "siswa")
-      .order("display_name", { ascending: true });
-
-    if (queryError) {
-      console.error("Gagal mengambil siswa:", queryError);
-      setError("Daftar siswa gagal dimuat: " + queryError.message);
-      setStudents([]);
-    } else {
-      setStudents(data || []);
+  // Mengambil jadwal Zoom yang dibuat oleh guru.
+  const loadMeetings = useCallback(async () => {
+    if (!profile?.id) {
+      setLoadingMeetings(false);
+      return;
     }
 
-    setLoadingStudents(false);
-  };
-
-  // Mengambil jadwal Zoom yang dibuat oleh guru.
-  const loadMeetings = async () => {
-    if (!profile?.id) return;
+    setLoadingMeetings(true);
 
     const { data, error: queryError } = await supabase
       .from("zoom_meetings")
-      .select(
-        "id, title, zoom_meeting_id, scheduled_at, duration_minutes, student_ids, status"
-      )
+      .select(`
+        id,
+        title,
+        agenda,
+        zoom_meeting_id,
+        scheduled_at,
+        duration_minutes,
+        status
+      `)
       .eq("created_by", profile.id)
       .order("scheduled_at", { ascending: true });
 
     if (queryError) {
-      console.error("Gagal mengambil jadwal:", queryError);
-      setError((previous) =>
-        previous || "Gagal mengambil jadwal Zoom: " + queryError.message
+      console.error("Gagal mengambil jadwal Zoom:", queryError);
+
+      setError(
+        "Gagal mengambil jadwal Zoom: " + queryError.message
       );
-      return;
+
+      setMeetings([]);
+    } else {
+      setMeetings(data || []);
     }
 
-    setMeetings(data || []);
-  };
+    setLoadingMeetings(false);
+  }, [profile?.id]);
 
   useEffect(() => {
-    if (profile?.role === "guru" || profile?.role === "admin") {
-      loadStudents();
-      loadMeetings();
-    }
-  }, [profile?.id, profile?.role]);
+    loadMeetings();
+  }, [loadMeetings]);
 
-  // Memilih atau membatalkan pilihan siswa.
-  const toggleStudent = (studentId) => {
-    setSelectedStudents((previous) =>
-      previous.includes(studentId)
-        ? previous.filter((id) => id !== studentId)
-        : [...previous, studentId]
-    );
-  };
-
-  const toggleAllStudents = () => {
-    if (selectedStudents.length === students.length) {
-      setSelectedStudents([]);
-    } else {
-      setSelectedStudents(students.map((student) => student.id));
-    }
-  };
-
-  // Membuat Zoom Meeting melalui Edge Function.
+  // Membuat Zoom Meeting dan membagikannya kepada seluruh siswa.
   const handleCreateMeeting = async (event) => {
     event.preventDefault();
 
     setError("");
     setSuccess("");
 
+    const meetingDate = new Date(scheduledAt);
+
     if (!title.trim()) {
       setError("Judul pertemuan wajib diisi.");
       return;
     }
 
-    if (!scheduledAt) {
-      setError("Tanggal dan waktu pertemuan wajib diisi.");
+    if (!scheduledAt || Number.isNaN(meetingDate.getTime())) {
+      setError("Tanggal dan waktu pertemuan belum valid.");
       return;
     }
 
-    if (new Date(scheduledAt).getTime() <= Date.now()) {
+    if (meetingDate.getTime() <= Date.now() + 60000) {
       setError("Jadwal harus berada di masa mendatang.");
       return;
     }
 
-    if (selectedStudents.length === 0) {
-      setError("Pilih minimal satu siswa.");
+    if (!Number.isInteger(Number(duration))) {
+      setError("Durasi pertemuan tidak valid.");
       return;
     }
 
-    setCreating(true);
+    setLoading(true);
 
     try {
       const payload = {
         title: title.trim(),
         agenda: agenda.trim(),
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt: meetingDate.toISOString(),
         durationMinutes: Number(duration),
-        studentIds: selectedStudents,
       };
 
       const { data, error: functionError } =
-        await supabase.functions.invoke("zoom-create-meeting", {
-          body: payload,
-        });
+        await supabase.functions.invoke(
+          "zoom-create-meeting",
+          {
+            body: payload,
+          }
+        );
 
       if (functionError) {
-        throw new Error(functionError.message);
+        throw new Error(
+          data?.error || functionError.message
+        );
       }
 
       if (!data?.success) {
@@ -141,29 +118,31 @@ export default function ZoomMeetingManager({ profile }) {
       }
 
       setSuccess(
-        `Pertemuan berhasil dibuat dan dibagikan kepada ${data.studentsInvited} siswa.`
+        "Pertemuan berhasil dibuat. Jadwal sekarang tersedia untuk seluruh siswa LMS."
       );
 
       setTitle("");
       setAgenda("");
       setScheduledAt("");
       setDuration("60");
-      setSelectedStudents([]);
 
       await loadMeetings();
 
     } catch (err) {
-      console.error("Pembuatan meeting gagal:", err);
-      setError(err.message || "Terjadi kesalahan saat membuat pertemuan.");
+      console.error("Gagal membuat Zoom Meeting:", err);
+
+      setError(
+        err.message || "Terjadi kesalahan saat membuat pertemuan."
+      );
     } finally {
-      setCreating(false);
+      setLoading(false);
     }
   };
 
   if (!["guru", "admin"].includes(profile?.role)) {
     return (
       <div className="rounded-2xl bg-white p-6 shadow-sm">
-        Halaman ini hanya dapat diakses guru dan admin.
+        Halaman ini hanya dapat diakses oleh guru dan admin.
       </div>
     );
   }
@@ -171,26 +150,38 @@ export default function ZoomMeetingManager({ profile }) {
   return (
     <div className="space-y-6">
 
-      {/* Koneksi akun Zoom */}
+      {/* KONEKSI AKUN ZOOM */}
       <ZoomConnect profile={profile} />
 
-      {/* Form membuat pertemuan */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* FORM PEMBUATAN PERTEMUAN */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-800">
-            Buat Pertemuan Zoom
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Buat jadwal kelas virtual dan bagikan kepada siswa.
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-blue-100 p-3 text-blue-700">
+              <span className="text-2xl">🎥</span>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold text-slate-800">
+                Buat Pertemuan Zoom
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Buat satu pertemuan untuk seluruh peserta didik.
+              </p>
+            </div>
+          </div>
         </div>
 
         <form onSubmit={handleCreateMeeting} className="space-y-5">
 
+          {/* JUDUL */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
               Judul Pertemuan
             </label>
+
             <input
               type="text"
               value={title}
@@ -198,47 +189,56 @@ export default function ZoomMeetingManager({ profile }) {
               placeholder="Contoh: Pembelajaran Fisika - Resonansi Bunyi"
               maxLength={200}
               required
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
+          {/* DESKRIPSI */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Deskripsi / Informasi Pembelajaran
+              Deskripsi Pertemuan
             </label>
+
             <textarea
               value={agenda}
               onChange={(event) => setAgenda(event.target.value)}
-              placeholder="Tuliskan materi atau informasi pertemuan..."
-              rows={3}
+              placeholder="Tuliskan materi atau informasi pembelajaran..."
+              rows={4}
               maxLength={2000}
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
+          {/* TANGGAL DAN DURASI */}
           <div className="grid gap-4 md:grid-cols-2">
 
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Tanggal dan Waktu
               </label>
+
               <input
                 type="datetime-local"
                 value={scheduledAt}
                 onChange={(event) => setScheduledAt(event.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
+
+              <p className="mt-1 text-xs text-slate-400">
+                Waktu mengikuti zona waktu perangkat kamu.
+              </p>
             </div>
 
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Durasi Pertemuan
               </label>
+
               <select
                 value={duration}
                 onChange={(event) => setDuration(event.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="30">30 menit</option>
                 <option value="45">45 menit</option>
@@ -250,165 +250,154 @@ export default function ZoomMeetingManager({ profile }) {
 
           </div>
 
-          {/* Daftar siswa */}
-          <div className="rounded-xl border border-slate-200 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* INFORMASI PEMBAGIAN */}
+          <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+            <div className="flex items-start gap-3">
+              <span className="text-xl">👥</span>
+
               <div>
-                <h3 className="font-bold text-slate-800">
-                  Pilih Peserta Didik
+                <h3 className="text-sm font-bold text-blue-800">
+                  Pertemuan untuk seluruh siswa
                 </h3>
-                <p className="text-sm text-slate-500">
-                  Pilih siswa yang akan menerima undangan Zoom.
+
+                <p className="mt-1 text-sm leading-relaxed text-blue-700">
+                  Setelah pertemuan dibuat, jadwal akan tersedia
+                  bagi seluruh siswa yang login ke LMS Asas Kontinuitas.
+                  Siswa dapat bergabung melalui halaman Pertemuan Virtual.
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={toggleAllStudents}
-                disabled={students.length === 0}
-                className="text-sm font-semibold text-blue-600 hover:text-blue-800 disabled:opacity-50"
-              >
-                {selectedStudents.length === students.length &&
-                students.length > 0
-                  ? "Batalkan Semua"
-                  : "Pilih Semua"}
-              </button>
             </div>
-
-            <div className="mt-4 max-h-64 space-y-2 overflow-y-auto">
-
-              {loadingStudents ? (
-                <p className="py-4 text-sm text-slate-500">
-                  Memuat daftar siswa...
-                </p>
-              ) : students.length === 0 ? (
-                <p className="py-4 text-sm text-slate-500">
-                  Belum ada siswa yang dapat ditampilkan.
-                </p>
-              ) : (
-                students.map((student) => (
-                  <label
-                    key={student.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-100 p-3 hover:bg-blue-50"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedStudents.includes(student.id)}
-                      onChange={() => toggleStudent(student.id)}
-                      className="h-4 w-4 accent-blue-600"
-                    />
-
-                    <span className="text-sm font-medium text-slate-700">
-                      {student.display_name || "Siswa"}
-                    </span>
-                  </label>
-                ))
-              )}
-
-            </div>
-
-            <p className="mt-3 text-sm text-blue-700">
-              {selectedStudents.length} siswa dipilih.
-            </p>
           </div>
 
-          {/* Pesan */}
+          {/* PESAN ERROR */}
           {error && (
             <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
               {error}
             </div>
           )}
 
+          {/* PESAN BERHASIL */}
           {success && (
             <div className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
               {success}
             </div>
           )}
 
+          {/* TOMBOL */}
           <button
             type="submit"
-            disabled={
-              creating ||
-              loadingStudents ||
-              students.length === 0
-            }
-            className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={loading}
+            className="w-full rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {creating
+            {loading
               ? "Sedang Membuat Pertemuan..."
               : "Buat dan Bagikan Pertemuan"}
           </button>
 
         </form>
-      </div>
+      </section>
 
-      {/* Daftar jadwal yang sudah dibuat */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between">
+      {/* DAFTAR JADWAL */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-slate-800">
               Jadwal Pertemuan
             </h2>
-            <p className="text-sm text-slate-500">
-              Daftar Zoom Meeting yang sudah dibuat.
+
+            <p className="mt-1 text-sm text-slate-500">
+              Daftar pertemuan Zoom yang sudah dibuat.
             </p>
           </div>
 
           <button
             type="button"
             onClick={loadMeetings}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+            disabled={loadingMeetings}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            Perbarui
+            {loadingMeetings ? "Memuat..." : "↻ Perbarui"}
           </button>
         </div>
 
-        {meetings.length === 0 ? (
-          <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
-            Belum ada jadwal Zoom yang dibuat.
+        {loadingMeetings ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            Memuat jadwal pertemuan...
           </p>
+        ) : meetings.length === 0 ? (
+          <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <div className="mb-3 text-3xl">📅</div>
+
+            <h3 className="font-semibold text-slate-700">
+              Belum Ada Pertemuan
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Buat pertemuan Zoom pertama untuk siswa LMS.
+            </p>
+          </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
+
             {meetings.map((meeting) => (
               <div
                 key={meeting.id}
                 className="rounded-xl border border-slate-200 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
+
                   <h3 className="font-bold text-slate-800">
                     {meeting.title}
                   </h3>
 
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                    {meeting.status}
+                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                    {meeting.status === "scheduled"
+                      ? "Terjadwal"
+                      : meeting.status}
                   </span>
+
                 </div>
 
-                <p className="mt-2 text-sm text-slate-500">
-                  {new Intl.DateTimeFormat("id-ID", {
-                    dateStyle: "long",
-                    timeStyle: "short",
-                    timeZone: "Asia/Jakarta",
-                  }).format(new Date(meeting.scheduled_at))}
-                  {" WIB"}
-                </p>
+                {meeting.agenda && (
+                  <p className="mt-2 text-sm text-slate-500">
+                    {meeting.agenda}
+                  </p>
+                )}
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Durasi: {meeting.duration_minutes} menit
-                </p>
+                <div className="mt-3 space-y-1 text-sm text-slate-600">
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Peserta: {meeting.student_ids?.length || 0} siswa
-                </p>
+                  <p>
+                    📅{" "}
+                    {new Intl.DateTimeFormat("id-ID", {
+                      dateStyle: "full",
+                      timeStyle: "short",
+                      timeZone: "Asia/Jakarta",
+                    }).format(new Date(meeting.scheduled_at))}
+                    {" WIB"}
+                  </p>
 
-                <p className="mt-2 text-xs text-slate-400">
-                  Meeting ID: {meeting.zoom_meeting_id}
-                </p>
+                  <p>
+                    ⏱️ Durasi: {meeting.duration_minutes} menit
+                  </p>
+
+                  <p>
+                    🆔 Meeting ID: {meeting.zoom_meeting_id}
+                  </p>
+
+                </div>
+
+                <div className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+                  Jadwal tersedia untuk seluruh siswa LMS.
+                </div>
+
               </div>
             ))}
+
           </div>
         )}
-      </div>
+
+      </section>
 
     </div>
   );
