@@ -17,6 +17,7 @@ import ZoomMeetingManager from "./components/ZoomMeetingManager";
 import ZoomMeetingStudent from "./components/ZoomMeetingStudent";
 import DiscussionPracticumTeacher from "./components/DiscussionPracticumTeacher";
 import DiscussionPracticumStudent from "./components/DiscussionPracticumStudent";
+import DiscussionForumStudent from "./components/DiscussionForumStudent";
 
 import {
   Waves,
@@ -536,18 +537,12 @@ const activeNavigation = isAdmin
   ) : (
     <ZoomMeetingStudent profile={profile} />
   )
+
 ) : activeMenu === "Forum Diskusi" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <DiscussionTeacher profile={profile} />
   ) : (
-    <div className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold text-slate-800">
-        Forum Diskusi
-      </h2>
-      <p className="mt-2 text-sm text-slate-500">
-        Halaman diskusi siswa sedang disiapkan.
-      </p>
-    </div>
+    <DiscussionForumStudent profile={profile} />
   )
 ) : activeMenu === "Diskusi Hasil Praktikum" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
@@ -555,6 +550,7 @@ const activeNavigation = isAdmin
   ) : (
     <DiscussionPracticumStudent profile={profile} />
   )
+
   ) : activeMenu === "Asesmen Diagnostik" ? (
     <DiagnosticAssessment
       profile={profile}
