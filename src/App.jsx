@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import TeacherManagement from "./components/TeacherManagement";
 import StudentManagement from "./components/StudentManagement";
 import Pretest from "./components/Pretest";
+import Posttest from "./components/Posttest";
+import Remedial from "./components/Remedial";
+import Pengayaan from "./components/Pengayaan";
 import DiagnosticAssessment from "./components/DiagnosticAssessment";
 import LearningActivity from "./components/LearningActivity";
 import LearningActivityTeacher from "./components/LearningActivityTeacher";
@@ -98,6 +101,8 @@ const navigation = [
     title: "EVALUASI PEMBELAJARAN",
     items: [
       { name: "Post-test", icon: ClipboardCheck },
+      { name: "Remedial", icon: BookOpen },
+      { name: "Pengayaan", icon: GraduationCap },
     ],
   },
   {
@@ -215,51 +220,50 @@ function App({ profile, onLogout }) {
 const [posttestScore, setPosttestScore] = useState(null);
 const [learningProgress, setLearningProgress] = useState(0);
 
-useEffect(() => {
-  async function loadDashboardData() {
-    if (!profile?.id) return;
+const loadDashboardData = async () => {
+  if (!profile?.id) return;
 
-    // Mengambil nilai Pre-test dan Post-test
-    const { data: results, error: resultsError } = await supabase
-      .from("assessment_results")
-      .select("assessment_type, score")
-      .eq("user_id", profile.id);
+  // Nilai yang ditampilkan hanya milik akun yang sedang login.
+  const { data: results, error: resultsError } = await supabase
+    .from("assessment_results")
+    .select("assessment_type, score")
+    .eq("user_id", profile.id);
 
-    if (resultsError) {
-      console.error("Gagal mengambil nilai:", resultsError.message);
-    } else {
-      const pretest = results?.find(
-        (item) => item.assessment_type === "pretest"
-      );
+  if (resultsError) {
+    console.error("Gagal mengambil nilai:", resultsError.message);
+  } else {
+    const pretest = results?.find(
+      (item) => item.assessment_type === "pretest"
+    );
+    const posttest = results?.find(
+      (item) => item.assessment_type === "posttest"
+    );
 
-      const posttest = results?.find(
-        (item) => item.assessment_type === "posttest"
-      );
-
-      setPretestScore(pretest ? Number(pretest.score) : null);
-      setPosttestScore(posttest ? Number(posttest.score) : null);
-    }
-
-    // Menghitung progres dari 8 aktivitas wajib
-    const { data: activities, error: progressError } = await supabase
-      .from("student_progress")
-      .select("activity_key, completed")
-      .eq("user_id", profile.id);
-
-    if (progressError) {
-      console.error("Gagal mengambil progres:", progressError.message);
-    } else {
-      const totalActivities = 8;
-      const completedActivities = activities?.filter(
-        (item) => item.completed
-      ).length || 0;
-
-      setLearningProgress(
-        Math.round((completedActivities / totalActivities) * 100)
-      );
-    }
+    setPretestScore(pretest ? Number(pretest.score) : null);
+    setPosttestScore(posttest ? Number(posttest.score) : null);
   }
 
+  // Menghitung progres dari 8 aktivitas wajib.
+  const { data: activities, error: progressError } = await supabase
+    .from("student_progress")
+    .select("activity_key, completed")
+    .eq("user_id", profile.id);
+
+  if (progressError) {
+    console.error("Gagal mengambil progres:", progressError.message);
+  } else {
+    const totalActivities = 8;
+    const completedActivities = activities?.filter(
+      (item) => item.completed
+    ).length || 0;
+
+    setLearningProgress(
+      Math.round((completedActivities / totalActivities) * 100)
+    );
+  }
+};
+
+useEffect(() => {
   loadDashboardData();
 }, [profile?.id]);
 
@@ -546,6 +550,25 @@ const activeNavigation = isAdmin
 
 ) : activeMenu === "Pre-test" ? (
   <Pretest
+    profile={profile}
+    onSaved={loadDashboardData}
+    onBack={() => setActiveMenu("Dashboard")}
+  />
+) : activeMenu === "Post-test" ? (
+  <Posttest
+    profile={profile}
+    onSaved={loadDashboardData}
+    onBack={() => setActiveMenu("Dashboard")}
+    onNavigate={setActiveMenu}
+  />
+) : activeMenu === "Remedial" ? (
+  <Remedial
+    profile={profile}
+    onBack={() => setActiveMenu("Dashboard")}
+    onNavigate={setActiveMenu}
+  />
+) : activeMenu === "Pengayaan" ? (
+  <Pengayaan
     profile={profile}
     onBack={() => setActiveMenu("Dashboard")}
   />
