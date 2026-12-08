@@ -15,6 +15,7 @@ import PracticalResults from "./components/PracticalResults";
 import DiscussionTeacher from "./components/DiscussionTeacher";
 import ZoomMeetingManager from "./components/ZoomMeetingManager";
 import ZoomMeetingStudent from "./components/ZoomMeetingStudent";
+import DiscussionPracticumTeacher from "./components/DiscussionPracticumTeacher";
 
 import {
   Waves,
@@ -544,6 +545,19 @@ const activeNavigation = isAdmin
       </h2>
       <p className="mt-2 text-sm text-slate-500">
         Halaman diskusi siswa sedang disiapkan.
+      </p>
+    </div>
+  )
+  ) : activeMenu === "Diskusi Hasil Praktikum" ? (
+  profile?.role === "guru" || profile?.role === "admin" ? (
+    <DiscussionPracticumTeacher profile={profile} />
+  ) : (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-bold text-slate-800">
+        Diskusi Hasil Praktikum
+      </h2>
+      <p className="mt-2 text-sm text-slate-500">
+        Ruang diskusi hasil praktikum untuk peserta didik.
       </p>
     </div>
   )
