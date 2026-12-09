@@ -1,11 +1,9 @@
-
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
   Network,
   FileText,
   Video,
-  Image as ImageIcon,
   RefreshCw,
   AlertCircle,
   Download,
@@ -13,7 +11,9 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
+// Bucket PDF bersifat PUBLIC, jadi gunakan getPublicUrl().
 const PDF_BUCKET = "learning-content-pdf";
+// Bucket video tetap menggunakan signed URL karena aksesnya dapat bersifat privat.
 const VIDEO_BUCKET = "learning-content-video";
 
 function getYoutubeEmbed(url) {
@@ -114,23 +114,25 @@ export default function LearningContentStudent() {
 
       setContent(data);
 
-      // Membuat URL sementara untuk PDF.
+      // Bucket learning-content-pdf bersifat PUBLIC.
+      // Gunakan URL publik agar sesuai dengan URL yang berhasil dibuka dari Supabase Storage.
       if (data.pdf_path) {
-        const { data: pdfData, error: pdfError } =
-          await supabase.storage
-            .from(PDF_BUCKET)
-            .createSignedUrl(data.pdf_path, 3600);
+        const cleanPdfPath = String(data.pdf_path)
+          .replace(/^\/+/, "")
+          .replace(new RegExp(`^${PDF_BUCKET}/`), "");
 
-        if (pdfError) {
-          setFileError(
-            "PDF belum dapat dibuka: " + pdfError.message
-          );
+        const { data: publicPdfData } = supabase.storage
+          .from(PDF_BUCKET)
+          .getPublicUrl(cleanPdfPath);
+
+        if (publicPdfData?.publicUrl) {
+          setPdfUrl(publicPdfData.publicUrl);
         } else {
-          setPdfUrl(pdfData.signedUrl);
+          setFileError("URL PDF belum dapat dibuat. Periksa alamat file PDF di Supabase.");
         }
       }
 
-      // Membuat URL sementara untuk video.
+      // Video tetap memakai signed URL seperti pada kode sebelumnya.
       if (data.video_path) {
         const { data: videoData, error: videoError } =
           await supabase.storage
@@ -139,22 +141,17 @@ export default function LearningContentStudent() {
 
         if (videoError) {
           setFileError((previous) =>
-            [
-              previous,
-              "Video belum dapat dibuka: " + videoError.message,
-            ]
+            [previous, "Video belum dapat dibuka: " + videoError.message]
               .filter(Boolean)
               .join(" ")
           );
-        } else {
+        } else if (videoData?.signedUrl) {
           setVideoUrl(videoData.signedUrl);
         }
       }
     } catch (err) {
       console.error("Gagal memuat konten siswa:", err);
-      setError(
-        "Konten pembelajaran gagal dimuat: " + err.message
-      );
+      setError("Konten pembelajaran gagal dimuat: " + err.message);
     } finally {
       setLoading(false);
     }
@@ -192,13 +189,8 @@ export default function LearningContentStudent() {
   if (!content) {
     return (
       <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-        <BookOpen
-          size={42}
-          className="mx-auto mb-3 text-slate-300"
-        />
-        <h2 className="font-bold text-slate-800">
-          Materi Belum Tersedia
-        </h2>
+        <BookOpen size={42} className="mx-auto mb-3 text-slate-300" />
+        <h2 className="font-bold text-slate-800">Materi Belum Tersedia</h2>
         <p className="mt-2 text-sm text-slate-500">
           Guru belum menyimpan konten pembelajaran.
         </p>
@@ -210,7 +202,6 @@ export default function LearningContentStudent() {
 
   return (
     <div className="space-y-6">
-
       {/* HEADER */}
       <section className="rounded-3xl bg-gradient-to-r from-blue-900 to-blue-600 p-6 text-white md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -251,8 +242,7 @@ export default function LearningContentStudent() {
       )}
 
       {/* PETA KONSEP */}
-      {(content.concept_map_text ||
-        content.concept_map_images?.length > 0) && (
+      {(content.concept_map_text || content.concept_map_images?.length > 0) && (
         <ContentSection title="Peta Konsep Pembelajaran" icon={Network}>
           {content.concept_map_text && (
             <p className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
@@ -264,8 +254,7 @@ export default function LearningContentStudent() {
       )}
 
       {/* KASUS */}
-      {(content.case_description ||
-        content.case_images?.length > 0) && (
+      {(content.case_description || content.case_images?.length > 0) && (
         <ContentSection title="Kasus dan Permasalahan" icon={Lightbulb}>
           {content.case_title && (
             <h3 className="mb-3 font-bold text-slate-800">
@@ -308,8 +297,7 @@ export default function LearningContentStudent() {
       )}
 
       {/* PERTANYAAN PEMANTIK */}
-      {(content.prompt_text ||
-        content.prompt_images?.length > 0) && (
+      {(content.prompt_text || content.prompt_images?.length > 0) && (
         <ContentSection title="Pertanyaan Pemantik" icon={Lightbulb}>
           <p className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
             {content.prompt_text}
@@ -319,8 +307,7 @@ export default function LearningContentStudent() {
       )}
 
       {/* MATERI */}
-      {(content.material_text ||
-        content.material_images?.length > 0) && (
+      {(content.material_text || content.material_images?.length > 0) && (
         <ContentSection title="Uraian Materi" icon={BookOpen}>
           <div className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
             {content.material_text}
@@ -347,8 +334,8 @@ export default function LearningContentStudent() {
               <a
                 href={pdfUrl}
                 target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
               >
                 <Download size={16} />
                 Buka PDF
@@ -383,8 +370,7 @@ export default function LearningContentStudent() {
       {/* WAKTU PEMBARUAN */}
       {content.updated_at && (
         <p className="text-right text-xs text-slate-400">
-          Pembaruan terakhir:{" "}
-          {new Date(content.updated_at).toLocaleString("id-ID")}
+          Pembaruan terakhir: {new Date(content.updated_at).toLocaleString("id-ID")}
         </p>
       )}
     </div>
