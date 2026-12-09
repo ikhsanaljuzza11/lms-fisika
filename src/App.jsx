@@ -269,6 +269,15 @@ useEffect(() => {
   loadDashboardData();
 }, [profile?.id]);
 
+// Arahkan siswa ke menu Presensi saat membuka tautan QR dari kamera ponsel.
+useEffect(() => {
+  if (!profile?.id || typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("attendance_code")) {
+    setActiveMenu("Presensi Siswa");
+  }
+}, [profile?.id]);
+
 
   const isDashboard = activeMenu === "Dashboard";
   const isAdmin = profile?.role === "admin";
