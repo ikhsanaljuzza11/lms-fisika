@@ -108,6 +108,13 @@ const navigation = [
     ],
   },
   {
+    title: "DAFTAR PUSTAKA DAN GLOSARIUM",
+    items: [
+      { name: "Daftar Pustaka", icon: Library },
+      { name: "Glosarium", icon: BookOpen },
+    ],
+  },
+  {
     title: "KELAS LIVE ZOOM",
     items: [
       { name: "Jadwal Pertemuan", icon: CalendarDays },
@@ -125,7 +132,6 @@ const navigation = [
     title: "SUMBER BELAJAR",
     items: [
       { name: "Panduan LMS", icon: BookOpen },
-      { name: "Daftar Pustaka", icon: Library },
     ],
   },
   {
@@ -159,6 +165,13 @@ const adminNavigation = [
       { name: "Kelas dan Mata Pelajaran", icon: Library },
       { name: "Materi Pembelajaran", icon: BookOpen },
       { name: "Asesmen dan Evaluasi", icon: ClipboardCheck },
+    ],
+  },
+  {
+    title: "DAFTAR PUSTAKA DAN GLOSARIUM",
+    items: [
+      { name: "Daftar Pustaka", icon: Library },
+      { name: "Glosarium", icon: BookOpen },
     ],
   },
   {
@@ -213,6 +226,166 @@ const statistics = [
     color: "bg-green-100 text-green-700",
   },
 ];
+
+
+const bibliographyEntries = [
+  {
+    authors: "Halliday, D., Resnick, R., & Walker, J.",
+    year: "2014",
+    title: "Fundamentals of Physics (10th ed.).",
+    publisher: "John Wiley & Sons.",
+    note: "Rujukan fisika dasar, termasuk pembahasan fluida.",
+    url: "https://opac.northsouth.edu/cgi-bin/koha/opac-MARCdetail.pl?biblionumber=28882",
+    linkLabel: "Lihat data katalog buku",
+  },
+  {
+    authors: "Serway, R. A., & Jewett, J. W.",
+    year: "2014",
+    title: "Physics for Scientists and Engineers (9th ed.).",
+    publisher: "Cengage Learning.",
+    note: "Rujukan konsep dan penerapan fisika pada tingkat pengantar.",
+    url: "https://www.cengage.com/c/physics-for-scientists-and-engineers-9e-serway-jewett/9781133947271",
+    linkLabel: "Lihat halaman penerbit",
+  },
+  {
+    authors: "Wolfe, G., Gasper, E., Stoke, J., Kretchman, J., Anderson, D., Czuba, N., Oberoi, S., Pujji, L., Lyublinskaya, I., & Ingram, D.",
+    year: "2022",
+    title: "College Physics for AP® Courses 2e.",
+    publisher: "OpenStax, Rice University.",
+    note: "Sumber terbuka; Bagian 12.1 membahas laju aliran, kecepatan, dan persamaan kontinuitas.",
+    url: "https://openstax.org/books/college-physics-ap-courses-2e/pages/12-1-flow-rate-and-its-relation-to-velocity",
+    linkLabel: "Baca Bagian 12.1 tentang laju aliran",
+  },
+];
+
+function DaftarPustakaPage() {
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <section className="rounded-3xl bg-gradient-to-r from-blue-900 via-blue-700 to-blue-600 p-7 text-white">
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl bg-white/15 p-3">
+            <Library size={30} />
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-blue-100">SUMBER REFERENSI</p>
+            <h1 className="text-2xl font-extrabold">Daftar Pustaka</h1>
+          </div>
+        </div>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-50">
+          Referensi yang dapat digunakan untuk memperdalam konsep fluida, debit aliran,
+          kecepatan fluida, dan Asas Kontinuitas.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        {bibliographyEntries.map((entry, index) => (
+          <article key={entry.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-blue-700">
+                {index + 1}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-relaxed text-slate-800">
+                  {entry.authors} ({entry.year}). <span className="italic">{entry.title}</span> {entry.publisher}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">{entry.note}</p>
+                <a
+                  href={entry.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900"
+                >
+                  {entry.linkLabel}
+                  <ArrowRight size={15} />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <p className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
+        Catatan: daftar ini merupakan referensi awal. Guru dapat menambahkan sumber lain
+        yang benar-benar digunakan dalam materi, LKPD, dan kegiatan pembelajaran.
+      </p>
+    </div>
+  );
+}
+
+const glossaryEntries = [
+  { term: "Aliran fluida", definition: "Gerakan zat cair atau gas dari satu tempat ke tempat lain. Pada materi ini, fluida yang dibahas terutama air yang mengalir melalui pipa atau saluran." },
+  { term: "Aliran tunak", definition: "Aliran yang kecepatan fluida pada suatu titik tidak berubah terhadap waktu." },
+  { term: "Asas Kontinuitas", definition: "Prinsip kekekalan massa pada aliran fluida. Untuk fluida tak termampatkan dalam aliran tunak, hasil kali luas penampang dan kecepatan aliran tetap: A₁v₁ = A₂v₂." },
+  { term: "Debit aliran (Q)", definition: "Volume fluida yang melewati suatu penampang setiap satuan waktu. Secara umum ditulis Q = V/t; untuk aliran tegak lurus penampang, Q = Av." },
+  { term: "Fluida", definition: "Zat yang dapat mengalir dan mengikuti bentuk wadahnya, seperti zat cair dan gas." },
+  { term: "Fluida ideal", definition: "Model penyederhanaan fluida yang dianggap tidak kental dan tidak mengalami perubahan massa jenis selama aliran, sehingga analisis fisikanya lebih sederhana." },
+  { term: "Fluida tak termampatkan", definition: "Fluida yang massa jenisnya dianggap tetap selama proses aliran. Air sering dimodelkan sebagai fluida tak termampatkan dalam pembelajaran dasar." },
+  { term: "Kecepatan aliran (v)", definition: "Kecepatan rata-rata fluida yang melintasi penampang dalam arah aliran." },
+  { term: "Luas penampang (A)", definition: "Luas bidang potong saluran yang tegak lurus terhadap arah aliran fluida. Satuan SI-nya adalah meter persegi (m²)." },
+  { term: "Massa jenis (ρ)", definition: "Massa fluida per satuan volume, dirumuskan ρ = m/V. Satuan SI-nya kilogram per meter kubik (kg/m³)." },
+  { term: "Persamaan kontinuitas", definition: "Bentuk matematis Asas Kontinuitas. Untuk aliran tunak fluida tak termampatkan pada dua penampang, A₁v₁ = A₂v₂." },
+  { term: "Viskositas", definition: "Ukuran kekentalan fluida atau hambatan internal fluida ketika bagian-bagiannya bergerak relatif satu sama lain." },
+];
+
+function GlosariumPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const filteredEntries = glossaryEntries.filter((entry) =>
+    `${entry.term} ${entry.definition}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <section className="rounded-3xl bg-gradient-to-r from-blue-900 via-blue-700 to-blue-600 p-7 text-white">
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl bg-white/15 p-3">
+            <BookOpen size={30} />
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-blue-100">KAMUS ISTILAH FISIKA</p>
+            <h1 className="text-2xl font-extrabold">Glosarium Asas Kontinuitas</h1>
+          </div>
+        </div>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-50">
+          Kenali istilah penting yang digunakan dalam pembelajaran fluida dan Asas Kontinuitas.
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <label htmlFor="glossary-search" className="mb-2 block text-sm font-semibold text-slate-700">
+          Cari istilah
+        </label>
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+          <Search size={18} className="shrink-0 text-slate-400" />
+          <input
+            id="glossary-search"
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Contoh: debit, luas penampang, kecepatan..."
+            className="w-full bg-transparent text-sm outline-none"
+          />
+        </div>
+        <p className="mt-2 text-xs text-slate-400">Menampilkan {filteredEntries.length} dari {glossaryEntries.length} istilah.</p>
+      </section>
+
+      {filteredEntries.length > 0 ? (
+        <section className="grid gap-4 md:grid-cols-2">
+          {filteredEntries.map((entry) => (
+            <article key={entry.term} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="font-bold text-blue-800">{entry.term}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{entry.definition}</p>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          Istilah yang dicari belum ditemukan. Coba kata kunci lain.
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function App({ profile, onLogout }) {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
@@ -585,6 +758,10 @@ const activeNavigation = isAdmin
     profile={profile}
     onBack={() => setActiveMenu("Dashboard")}
   />
+) : activeMenu === "Daftar Pustaka" ? (
+  <DaftarPustakaPage />
+) : activeMenu === "Glosarium" ? (
+  <GlosariumPage />
 ) : activeMenu === "Manajemen Siswa" ? (
   <StudentManagement />
 ) : activeMenu === "Manajemen Guru" ? (
