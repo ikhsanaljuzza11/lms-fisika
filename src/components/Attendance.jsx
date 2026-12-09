@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import {
   AlertCircle,
   CalendarDays,
@@ -109,6 +110,11 @@ function StudentAttendance({ profile }) {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState(null);
   const autoQrHandled = useRef(false);
+  const scannerRef = useRef(null);
+  const scannerProcessingRef = useRef(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannerStarting, setScannerStarting] = useState(false);
+  const [scannerError, setScannerError] = useState("");
 
   const loadData = useCallback(async (silent = false) => {
     if (!profile?.id) return;
@@ -170,6 +176,117 @@ function StudentAttendance({ profile }) {
       setSubmittingId(null);
     })();
   }, [profile?.id, loadData]);
+
+  const handleScannedQr = useCallback(async (decodedText) => {
+    if (scannerProcessingRef.current) return;
+    scannerProcessingRef.current = true;
+    setScannerOpen(false);
+    setScannerError("");
+    setSubmittingId("qr-camera");
+    setNotice(null);
+
+    let code = "";
+    const scannedValue = String(decodedText || "").trim();
+    try {
+      const scannedUrl = new URL(scannedValue);
+      code = (scannedUrl.searchParams.get("attendance_code") || "").trim();
+    } catch {
+      // QR juga boleh berisi kode enam angka secara langsung.
+      if (/^\d{6}$/.test(scannedValue)) code = scannedValue;
+    }
+
+    if (!/^\d{6}$/.test(code)) {
+      setNotice({
+        type: "warning",
+        text: "QR tidak dikenali. Pindai QR presensi yang dibuat oleh guru Asas Kontinuitas.",
+      });
+      setSubmittingId(null);
+      scannerProcessingRef.current = false;
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc("submit_attendance", {
+        p_session_code: code,
+      });
+      const result = Array.isArray(data) ? data[0] : data;
+      if (error) {
+        setNotice({ type: "error", text: `Presensi dari kamera gagal dikirim: ${error.message}` });
+      } else if (result?.success) {
+        await loadData(true);
+        setNotice({ type: "success", text: result.message || "Presensi berhasil dicatat." });
+      } else {
+        setNotice({ type: "warning", text: result?.message || "QR tidak valid atau sesi presensi telah ditutup." });
+      }
+    } catch (error) {
+      setNotice({ type: "error", text: `Presensi gagal diproses: ${error.message || "Terjadi kesalahan."}` });
+    } finally {
+      setSubmittingId(null);
+      scannerProcessingRef.current = false;
+    }
+  }, [loadData]);
+
+  // Kamera hanya diaktifkan setelah siswa menekan tombol pemindai.
+  useEffect(() => {
+    if (!scannerOpen) return undefined;
+    let cancelled = false;
+    let scannerInstance = null;
+
+    const startScanner = async () => {
+      setScannerStarting(true);
+      setScannerError("");
+      try {
+        // Beri kesempatan React menampilkan elemen tempat video kamera.
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+        if (cancelled) return;
+
+        scannerInstance = new Html5Qrcode("attendance-qr-reader", {
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          verbose: false,
+        });
+        scannerRef.current = scannerInstance;
+
+        await scannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1 },
+          (decodedText) => {
+            if (!cancelled) handleScannedQr(decodedText);
+          },
+          () => {
+            // Pesan saat belum menemukan QR di setiap frame memang normal.
+          }
+        );
+
+        if (cancelled) {
+          try { await scannerInstance.stop(); } catch { /* Kamera mungkin sudah berhenti. */ }
+          return;
+        }
+        setScannerStarting(false);
+      } catch (error) {
+        if (!cancelled) {
+          setScannerStarting(false);
+          setScannerError(
+            error?.message || "Kamera tidak dapat dibuka. Izinkan akses kamera pada browser dan gunakan LMS melalui HTTPS."
+          );
+        }
+      }
+    };
+
+    startScanner();
+
+    return () => {
+      cancelled = true;
+      if (scannerInstance) {
+        try {
+          const stopping = scannerInstance.stop();
+          if (stopping && typeof stopping.catch === "function") stopping.catch(() => {});
+        } catch {
+          // Tidak perlu tindakan jika kamera belum aktif atau sudah berhenti.
+        }
+      }
+      if (scannerRef.current === scannerInstance) scannerRef.current = null;
+    };
+  }, [scannerOpen, handleScannedQr]);
 
   // Perbarui riwayat siswa saat guru menyetujui izin/sakit atau saat data kehadiran berubah.
   useEffect(() => {
@@ -281,6 +398,55 @@ function StudentAttendance({ profile }) {
         <SummaryCard title="Terlambat" value={counts.terlambat || 0} icon={Clock3} tone="amber" />
         <SummaryCard title="Izin / Sakit" value={(counts.izin || 0) + (counts.sakit || 0)} icon={ClipboardCheck} tone="violet" />
         <SummaryCard title="Alfa" value={counts.alfa || 0} icon={XCircle} tone="red" />
+      </section>
+
+      <section className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+              <QrCode size={23} />
+            </div>
+            <div>
+              <h2 className="font-bold text-slate-800">Pindai QR Presensi</h2>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-500">
+                Gunakan kamera belakang HP untuk memindai QR yang ditampilkan guru. Presensi akan dikirim otomatis setelah QR terbaca.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setScannerError("");
+              setScannerOpen((open) => !open);
+            }}
+            disabled={submittingId === "qr-camera"}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+          >
+            <QrCode size={17} /> {scannerOpen ? "Tutup Pemindai" : "Buka Kamera"}
+          </button>
+        </div>
+
+        {scannerOpen && (
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 md:p-4">
+            <div className="mx-auto max-w-md">
+              <div id="attendance-qr-reader" className="min-h-[260px] overflow-hidden rounded-xl bg-slate-900" />
+              {scannerStarting && <p className="mt-3 text-center text-xs text-slate-500">Mengaktifkan kamera belakang...</p>}
+              {scannerError && (
+                <div className="mt-3">
+                  <Notice type="error">{scannerError} Pastikan izin kamera di browser sudah diberikan dan halaman dibuka melalui alamat HTTPS.</Notice>
+                </div>
+              )}
+              <p className="mt-3 text-center text-xs text-slate-500">Arahkan kotak pemindai ke QR Code presensi guru.</p>
+              <button
+                type="button"
+                onClick={() => setScannerOpen(false)}
+                className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Tutup Kamera
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
