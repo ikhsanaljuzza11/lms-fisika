@@ -119,7 +119,7 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
 
   const question = questions[currentQuestion];
   const answeredCount = Object.keys(answers).length;
-  const nextStep = result?.score <= 70 ? "Remedial" : "Pengayaan";
+  const nextStep = result?.score < 75 ? "Remedial" : "Pengayaan";
 
   useEffect(() => {
     let active = true;
@@ -153,8 +153,22 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
   }, [profile?.id]);
 
   function selectAnswer(index) {
+    // Satu soal hanya dapat dijawab sekali dalam satu percobaan.
+    // Setelah dipilih, umpan balik langsung ditampilkan.
+    if (answers[currentQuestion] !== undefined || saving) return;
+
     setAnswers((previous) => ({ ...previous, [currentQuestion]: index }));
     setError("");
+  }
+
+  function startNewAttempt() {
+    // Reset hanya state pengerjaan di layar. Nilai lama di database
+    // tetap tersimpan sampai percobaan baru berhasil dikumpulkan.
+    setAnswers({});
+    setCurrentQuestion(0);
+    setResult(null);
+    setError("");
+    setExistingScore(null);
   }
 
   async function finishTest() {
@@ -175,27 +189,25 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
     ).length;
     const score = correctCount * 10;
 
+    // Memperbarui nilai post-test milik siswa jika sudah ada,
+    // atau membuat baris baru jika ini percobaan pertama.
     const { error: saveError } = await supabase
       .from("assessment_results")
-      .insert({
-        user_id: profile.id,
-        assessment_type: "posttest",
-        score,
-      });
+      .upsert(
+        {
+          user_id: profile.id,
+          assessment_type: "posttest",
+          score,
+        },
+        { onConflict: "user_id,assessment_type" }
+      );
 
     if (saveError) {
-      if (saveError.code === "23505") {
-        const { data } = await supabase
-          .from("assessment_results")
-          .select("score")
-          .eq("user_id", profile.id)
-          .eq("assessment_type", "posttest")
-          .limit(1);
-        if (data?.length) setExistingScore(Number(data[0].score));
-        setError("Post-test sudah pernah dikumpulkan. Percobaan kedua tidak tersedia.");
-      } else {
-        setError("Nilai Post-test gagal disimpan: " + saveError.message);
-      }
+      setError(
+        "Nilai Post-test gagal disimpan: " +
+          saveError.message +
+          ". Pastikan tabel assessment_results memiliki UNIQUE(user_id, assessment_type)."
+      );
       setSaving(false);
       return;
     }
@@ -207,7 +219,7 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
   }
 
   function goToNextStage() {
-    if (result?.score <= 70) {
+    if (result?.score < 75) {
       onNavigate?.("Remedial");
     } else {
       onNavigate?.("Pengayaan");
@@ -230,14 +242,17 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
           <p className="mt-2 text-xs text-blue-600">Dari 100 poin</p>
         </div>
         <p className="mb-5 text-sm text-slate-600">
-          {existingScore <= 70
-            ? "Kamu perlu mengikuti Remedial."
-            : "Kamu dapat melanjutkan ke Pengayaan."}
+          {existingScore < 75
+            ? "Nilai kamu belum mencapai KKM 75. Silakan mengikuti Remedial."
+            : "Nilai kamu sudah mencapai KKM 75. Kamu dapat melanjutkan ke Pengayaan."}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <button onClick={onBack} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600">Kembali ke Dashboard</button>
-          <button onClick={() => onNavigate?.(existingScore <= 70 ? "Remedial" : "Pengayaan")} className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white">
-            Lanjut ke {existingScore <= 70 ? "Remedial" : "Pengayaan"}<ArrowRight size={16} />
+          <button onClick={startNewAttempt} className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-600">
+            Ulangi Post-test
+          </button>
+          <button onClick={() => onNavigate?.(existingScore < 75 ? "Remedial" : "Pengayaan")} className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white">
+            Lanjut ke {existingScore < 75 ? "Remedial" : "Pengayaan"}<ArrowRight size={16} />
           </button>
         </div>
       </div>
@@ -265,8 +280,8 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
         <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-slate-800">Pembahasan Jawaban</h2>
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${result.score <= 70 ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
-              {result.score <= 70 ? "Perlu Remedial" : "Lulus · Pengayaan tersedia"}
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${result.score < 75 ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
+              {result.score < 75 ? "Perlu Remedial" : "Lulus · Pengayaan tersedia"}
             </span>
           </div>
           <div className="space-y-4">
@@ -299,9 +314,14 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
 
         <div className="flex flex-wrap justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
           <button onClick={onBack} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600">Kembali ke Dashboard</button>
-          <button onClick={goToNextStage} className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800">
-            Lanjut ke {nextStep}<ArrowRight size={17} />
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button onClick={startNewAttempt} className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-600">
+              Ulangi Post-test
+            </button>
+            <button onClick={goToNextStage} className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+              Lanjut ke {nextStep}<ArrowRight size={17} />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -317,7 +337,7 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
             <p className="mt-1 text-sm text-blue-100">Evaluasi Pembelajaran · Asas Kontinuitas</p>
           </div>
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-blue-100">Jawablah 10 pertanyaan berikut. Setiap jawaban benar bernilai 10 poin. Setelah tes dikumpulkan, nilai dan pembahasan jawaban benar/salah akan ditampilkan.</p>
+        <p className="mt-5 text-sm leading-relaxed text-blue-100">Jawablah 10 pertanyaan berikut. Setiap jawaban benar bernilai 10 poin. Setelah memilih jawaban, kamu langsung mendapatkan umpan balik dan pembahasan untuk soal tersebut.</p>
       </section>
 
       <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
@@ -338,6 +358,43 @@ export default function Posttest({ profile, onBack, onSaved, onNavigate }) {
             );
           })}
         </div>
+
+        {answers[currentQuestion] !== undefined && (
+          <div className={`mt-5 rounded-2xl border p-4 ${
+            answers[currentQuestion] === question.answer
+              ? "border-green-200 bg-green-50"
+              : "border-amber-200 bg-amber-50"
+          }`}>
+            <div className="flex items-center gap-2">
+              {answers[currentQuestion] === question.answer ? (
+                <CheckCircle2 size={20} className="text-green-600" />
+              ) : (
+                <XCircle size={20} className="text-amber-600" />
+              )}
+              <h3 className={`font-bold ${
+                answers[currentQuestion] === question.answer
+                  ? "text-green-800"
+                  : "text-amber-800"
+              }`}>
+                {answers[currentQuestion] === question.answer
+                  ? "Jawaban kamu benar!"
+                  : "Jawaban kamu belum tepat."}
+              </h3>
+            </div>
+            {answers[currentQuestion] !== question.answer && (
+              <p className="mt-2 text-sm font-semibold text-slate-700">
+                Jawaban yang benar: {String.fromCharCode(65 + question.answer)}. {question.options[question.answer]}
+              </p>
+            )}
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">
+              {question.explanation}
+            </p>
+            <p className="mt-2 text-xs text-slate-500">
+              Umpan balik pembelajaran berdasarkan kunci jawaban dan pembahasan soal.
+            </p>
+          </div>
+        )}
+
         {error && <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
           <button type="button" disabled={currentQuestion === 0 || saving} onClick={() => setCurrentQuestion((value) => value - 1)} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 disabled:opacity-40"><ChevronLeft size={17} />Sebelumnya</button>
