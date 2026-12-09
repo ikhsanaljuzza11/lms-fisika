@@ -55,12 +55,14 @@ import {
 } from "lucide-react";
 
 import { supabase } from "./lib/supabase";
+import Attendance from "./components/Attendance";
 
 const navigation = [
   {
     title: "DASHBOARD",
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
+      { name: "Presensi Siswa", icon: Users },
       { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
@@ -116,7 +118,6 @@ const navigation = [
   {
     title: "MONITORING PEMBELAJARAN",
     items: [
-      { name: "Presensi Siswa", icon: Users },
       { name: "Progres Siswa", icon: ChartNoAxesCombined },
     ],
   },
@@ -141,6 +142,7 @@ const adminNavigation = [
     title: "MENU UTAMA",
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
+      { name: "Presensi Siswa", icon: Users },
       { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
@@ -488,7 +490,9 @@ const activeNavigation = isAdmin
 
         {/* PAGE */}
         <div className="p-4 md:p-8">
-          {activeMenu === "Perencanaan Pembelajaran" ? (
+          {activeMenu === "Presensi Siswa" ? (
+  <Attendance profile={profile} />
+) : activeMenu === "Perencanaan Pembelajaran" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
     <LearningActivityTeacher profile={profile} />
   ) : (
