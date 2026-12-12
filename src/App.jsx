@@ -57,6 +57,7 @@ import {
 import { supabase } from "./lib/supabase";
 import Attendance from "./components/Attendance";
 import ProgresSiswa from "./components/ProgresSiswa";
+import StudentProfile from "./components/StudentProfile";
 
 const navigation = [
   {
@@ -888,6 +889,8 @@ const activeNavigation = isAdmin
   />
 ) : activeMenu === "Progres Siswa" ? (
   <ProgresSiswa profile={profile} />
+) : activeMenu === "Profil Siswa" || activeMenu === "Profil Admin" ? (
+  <StudentProfile profile={profile} />
 ) : activeMenu === "Daftar Pustaka" ? (
   <DaftarPustakaPage />
 ) : activeMenu === "Glosarium" ? (
