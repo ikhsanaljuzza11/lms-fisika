@@ -462,6 +462,32 @@ export default function LearningContentStudent() {
         </ContentSection>
       )}
 
+      {/* VIDEO YOUTUBE */}
+      {content.youtube_url && (
+        <ContentSection title="Video Fenomena" icon={Video}>
+          {youtubeEmbed ? (
+            <div className="aspect-video overflow-hidden rounded-xl bg-slate-900">
+              <iframe
+                src={youtubeEmbed}
+                title="Video fenomena fisika"
+                className="h-full w-full"
+                allowFullScreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              />
+            </div>
+          ) : (
+            <a
+              href={content.youtube_url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold text-blue-700 underline"
+            >
+              Buka video YouTube
+            </a>
+          )}
+        </ContentSection>
+      )}
+
       {/* PERTANYAAN PEMANTIK */}
       {(content.prompt_text || content.prompt_images?.length > 0) && (
         <ContentSection title="Pertanyaan Pemantik" icon={Lightbulb}>
@@ -562,65 +588,41 @@ export default function LearningContentStudent() {
         </ContentSection>
       )}
 
-      {/* VIDEO PEMBELAJARAN: ditampilkan tepat setelah Modul Materi PDF */}
-      {(content.video_path || content.youtube_url) && (
-        <ContentSection title="Video Pembelajaran" icon={Video}>
-          <div className="space-y-5">
-            {content.video_path && (
-              <div>
-                {videoUrl ? (
-                  <video
-                    src={videoUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="aspect-video w-full rounded-xl bg-black"
-                  >
-                    Browser Anda tidak mendukung pemutar video.
-                  </video>
-                ) : (
-                  <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-                    Video yang diunggah belum dapat dimuat. Periksa file pada
-                    Storage Supabase dan pastikan bucket {VIDEO_BUCKET} dapat
-                    diakses oleh akun siswa.
-                  </p>
-                )}
-                <p className="mt-2 text-sm font-semibold text-slate-700">
-                  {content.video_name || "Video Pembelajaran"}
-                </p>
-              </div>
-            )}
-
-            {content.youtube_url && (
-              <div>
-                {content.video_path && (
-                  <h3 className="mb-2 text-sm font-semibold text-slate-700">
-                    Video tambahan
-                  </h3>
-                )}
-                {youtubeEmbed ? (
-                  <div className="aspect-video overflow-hidden rounded-xl bg-slate-900">
-                    <iframe
-                      src={youtubeEmbed}
-                      title="Video Pembelajaran Asas Kontinuitas"
-                      className="h-full w-full"
-                      loading="lazy"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    />
-                  </div>
-                ) : (
-                  <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-                    Tautan YouTube belum dapat ditampilkan. Periksa kembali
-                    URL video yang dimasukkan guru.
-                  </p>
-                )}
-              </div>
-            )}
+      {/* VIDEO INTERAKTIF - ruang video kedua, tepat di bawah PDF */}
+      <ContentSection title="Video Interaktif" icon={Video}>
+        {content.video_path ? (
+          videoUrl ? (
+            <div>
+              <video
+                src={videoUrl}
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full rounded-xl bg-black"
+              >
+                Browser Anda tidak mendukung pemutaran video.
+              </video>
+              <p className="mt-2 text-sm font-medium text-slate-700">
+                {content.video_name || "Video Interaktif Asas Kontinuitas"}
+              </p>
+            </div>
+          ) : (
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              Video interaktif belum dapat dimuat. Silakan muat ulang halaman atau hubungi guru.
+            </p>
+          )
+        ) : (
+          <div className="flex aspect-video items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+            <div>
+              <Video size={36} className="mx-auto mb-3 text-slate-400" />
+              <p className="font-semibold text-slate-700">Video Interaktif Belum Tersedia</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Guru akan menambahkan video pembelajaran di bagian ini. Video nantinya dapat diputar langsung di LMS.
+              </p>
+            </div>
           </div>
-        </ContentSection>
-      )}
+        )}
+      </ContentSection>
 
       {/* WAKTU PEMBARUAN */}
       {content.updated_at && (
