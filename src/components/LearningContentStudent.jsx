@@ -542,15 +542,28 @@ export default function LearningContentStudent() {
             {pdfUrl && (
               <a
                 href={pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={content.pdf_name || "Modul-Pembelajaran.pdf"}
                 className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
               >
                 <Download size={16} />
-                Buka PDF
+                Unduh PDF
               </a>
             )}
           </div>
+          {pdfUrl ? (
+            <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+              <iframe
+                src={`${pdfUrl}#toolbar=1&navpanes=0&view=FitH`}
+                title={content.pdf_name || "Modul Materi PDF"}
+                className="h-[75vh] min-h-[560px] w-full"
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              Pratinjau PDF belum tersedia.
+            </p>
+          )}
         </ContentSection>
       )}
 

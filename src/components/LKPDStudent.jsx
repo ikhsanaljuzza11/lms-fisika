@@ -521,12 +521,11 @@ export default function LKPDStudent({ profile }) {
           {pdfUrl ? (
             <a
               href={pdfUrl}
-              target="_blank"
-              rel="noreferrer"
+              download={assignment.file_name || "LKPD.pdf"}
               className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
             >
               <Download size={16} />
-              Buka / Unduh PDF
+              Unduh PDF
             </a>
           ) : (
             <p className="text-xs text-slate-500">
@@ -534,6 +533,16 @@ export default function LKPDStudent({ profile }) {
             </p>
           )}
         </div>
+        {pdfUrl && (
+          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+            <iframe
+              src={`${pdfUrl}#toolbar=1&navpanes=0&view=FitH`}
+              title={assignment.file_name || "File LKPD dari Guru"}
+              className="h-[75vh] min-h-[560px] w-full"
+              loading="lazy"
+            />
+          </div>
+        )}
       </section>
 
       {/* METODE PENGERJAAN */}
