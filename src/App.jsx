@@ -603,35 +603,30 @@ const activeNavigation = isAdmin
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0`}
       >
-
-        {/* LOGO */}
+        {/* LOGO CONTIFLOW */}
         <div className="flex h-24 items-center justify-between border-b border-slate-100 px-5">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#102D55] via-[#155A91] to-[#16B8CE] text-white shadow-lg shadow-cyan-900/15">
-              <Waves size={27} strokeWidth={2.4} />
-              <span className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-white/15" />
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#102D55] via-[#087DAA] to-[#16B8CE] shadow-lg shadow-cyan-200">
+              <div className="absolute inset-1 rounded-xl border border-white/20" />
+              <svg viewBox="0 0 64 64" className="relative z-10 h-11 w-11" aria-label="Logo CONTIFLOW">
+                <path d="M43 14H29C18 14 12 21 12 32s6 18 17 18h14" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+                <path d="M21 25c4 0 4-4 8-4s4 4 8 4 4-4 8-4" fill="none" stroke="#67F3FF" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M21 34c4 0 4-4 8-4s4 4 8 4 4-4 8-4" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+                <circle cx="48" cy="43" r="3" fill="#67F3FF" />
+              </svg>
+              <span className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-cyan-300/30 blur-md" />
             </div>
-
             <div>
-              <h1 className="text-xl font-black tracking-tight text-[#102D55]">
-                CONTIFLOW
-              </h1>
-              <p className="text-[9px] font-semibold tracking-[0.16em] text-slate-400">
-                DIGITAL PHYSICS LEARNING
-              </p>
+              <h1 className="text-xl font-black tracking-tight text-[#102D55]">CONTIFLOW</h1>
+              <p className="text-[9px] font-semibold tracking-[0.16em] text-slate-400">DIGITAL PHYSICS LEARNING</p>
             </div>
           </div>
-
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="md:hidden"
-          >
+          <button onClick={() => setSidebarOpen(false)} className="md:hidden" aria-label="Tutup menu">
             <X size={22} />
           </button>
         </div>
 
-        
-{/* NAVIGATION */}
+        {/* NAVIGATION */}
 <div className="flex-1 overflow-y-auto px-4 py-5">
   {activeNavigation.map((group) => (
     <div key={group.title} className="mb-6">
@@ -1030,44 +1025,75 @@ const activeNavigation = isAdmin
  </>
 ) : isDashboard ? (
   <>
-    {/* WELCOME BANNER */}
-    <section className="group relative mb-8 min-h-[330px] overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#102D55] via-[#164A85] to-[#087FA6] p-7 text-white shadow-[0_22px_55px_rgba(16,45,85,0.18)] md:min-h-[360px] md:p-10">
+                  {/* CONTIFLOW PHYSICS INNOVATION HERO */}
+              <section className="group relative isolate mb-9 min-h-[420px] overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#102D55] via-[#12518A] to-[#087F9D] p-7 text-white shadow-[0_22px_55px_rgba(16,45,85,0.20)] md:min-h-[440px] md:p-12">
+                {/* Atmospheric glow and scientific grid */}
+                <div className="pointer-events-none absolute -right-20 -top-36 h-[420px] w-[420px] rounded-full bg-cyan-400/20 blur-[90px]" />
+                <div className="pointer-events-none absolute -bottom-40 left-1/3 h-[350px] w-[350px] rounded-full bg-blue-400/20 blur-[80px]" />
+                <div className="pointer-events-none absolute inset-0 opacity-[0.09]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)", backgroundSize: "38px 38px" }} />
 
-                <div className="relative z-10 max-w-2xl">
-                  <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold tracking-[0.22em] text-cyan-100 backdrop-blur">
-                    SELAMAT DATANG
+                {/* Large orbit structures */}
+                <div className="pointer-events-none absolute -right-16 -top-20 hidden h-[440px] w-[440px] rounded-full border-[42px] border-white/[0.055] md:block" />
+                <div className="pointer-events-none absolute right-8 top-8 hidden h-[330px] w-[330px] rounded-full border border-cyan-100/20 md:block" />
+                <div className="pointer-events-none absolute right-24 top-20 hidden h-[210px] w-[210px] rounded-full border border-white/10 md:block" />
+
+                {/* Physics illustration */}
+                <div className="pointer-events-none absolute right-5 top-8 hidden h-[350px] w-[440px] md:block">
+                  <div className="absolute right-20 top-0 flex h-36 w-36 items-center justify-center rounded-full border border-cyan-200/25 bg-white/[0.045] shadow-[0_0_65px_rgba(22,184,206,0.16)]">
+                    <Atom size={104} strokeWidth={1.05} className="text-cyan-100/80" />
+                    <span className="absolute h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_22px_#67F3FF]" />
+                  </div>
+                  <div className="absolute right-0 top-40 space-y-1 text-cyan-100/60">
+                    <Waves size={150} strokeWidth={1.5} />
+                    <Waves size={150} strokeWidth={1.5} />
+                  </div>
+                  <div className="absolute left-0 top-36 flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3 shadow-xl backdrop-blur-md">
+                    <FlaskConical size={27} className="text-cyan-200" />
+                    <div><p className="text-[9px] font-bold tracking-[0.18em] text-cyan-100">EXPERIMENT</p><p className="text-xs font-semibold text-white">Physics Laboratory</p></div>
+                  </div>
+                  <div className="absolute bottom-0 left-14 flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3 shadow-xl backdrop-blur-md">
+                    <ChartNoAxesCombined size={25} className="text-cyan-200" />
+                    <div><p className="text-[9px] font-bold tracking-[0.18em] text-cyan-100">DATA ANALYSIS</p><p className="text-xs font-semibold text-white">Explore the Results</p></div>
+                  </div>
+                  <span className="absolute right-8 top-7 h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_20px_#67F3FF]" />
+                  <span className="absolute right-52 top-5 h-2 w-2 rounded-full bg-white/80" />
+                  <span className="absolute bottom-16 right-44 h-2 w-2 rounded-full bg-cyan-200" />
+                  <span className="absolute bottom-24 left-0 h-2 w-2 rounded-full bg-white/70" />
+                </div>
+
+                {/* Hero copy */}
+                <div className="relative z-10 max-w-[650px]">
+                  <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-200/30 bg-white/10 px-4 py-2 text-[10px] font-bold tracking-[0.22em] text-cyan-100 backdrop-blur-md">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
+                    DIGITAL PHYSICS LEARNING
                   </p>
-
-                  <h1 className="mb-4 max-w-2xl text-3xl font-black leading-[1.12] tracking-tight md:text-5xl">
-                    Selamat Datang di
-                    <br />
-                    CONTIFLOW!
+                  <p className="mb-3 text-xs font-bold tracking-[0.22em] text-cyan-200">WELCOME TO YOUR LEARNING SPACE</p>
+                  <h1 className="mb-5 text-3xl font-black leading-[1.12] tracking-tight md:text-5xl">
+                    Selamat Datang di<br />
+                    <span className="bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">CONTIFLOW!</span>
                   </h1>
-
                   <p className="max-w-xl text-sm leading-7 text-blue-100 md:text-base">
-                    Pelajari konsep fisika melalui materi interaktif,
-                    eksperimen, pengolahan data, dan evaluasi pembelajaran.
+                    Jelajahi dunia fisika melalui pembelajaran interaktif, simulasi digital, eksperimen, dan eksplorasi fenomena sains yang menarik.
                   </p>
-
-                  <button
-                    onClick={() => setActiveMenu("Perencanaan Pembelajaran")}
-                    className="mt-7 inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#102D55] shadow-lg shadow-slate-950/10 transition duration-200 hover:-translate-y-1 hover:bg-cyan-50"
-                  >
-                    Mulai Belajar
-                    <ArrowRight size={17} />
-                  </button>
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <button onClick={() => setActiveMenu("Perencanaan Pembelajaran")} className="group/button inline-flex items-center gap-3 rounded-2xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#102D55] shadow-xl shadow-black/10 transition duration-300 hover:-translate-y-1 hover:bg-cyan-50">
+                      Mulai Belajar <ArrowRight size={19} className="transition-transform group-hover/button:translate-x-1" />
+                    </button>
+                    <button onClick={() => setActiveMenu("Simulasi PhET")} className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-md transition hover:bg-white/20">
+                      <FlaskConical size={18} /> Jelajahi Simulasi
+                    </button>
+                  </div>
+                  <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[9px] font-bold tracking-[0.16em] text-cyan-100/80">
+                    <span>✦ EXPLORE PHYSICS</span><span>✦ EXPERIMENT</span><span>✦ DISCOVER SCIENCE</span>
+                  </div>
                 </div>
 
-                <div className="pointer-events-none absolute -right-16 -top-28 h-[390px] w-[390px] rounded-full border-[48px] border-white/[0.07]" />
-                <div className="pointer-events-none absolute right-24 top-12 h-56 w-56 rounded-full border border-cyan-200/20" />
-                <div className="pointer-events-none absolute -right-10 bottom-[-150px] h-[390px] w-[520px] rotate-[-18deg] rounded-[50%] border-t-[2px] border-cyan-200/30 shadow-[0_-15px_45px_rgba(22,184,206,0.12)]" />
-
-                <div className="pointer-events-none absolute bottom-[-120px] right-[28%] h-64 w-64 rounded-full border-[35px] border-cyan-200/[0.07]" />
-
-                <div className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 flex-col gap-5 text-cyan-100/35 md:flex">
-                  <Atom size={74} strokeWidth={1.1} />
-                  <Waves size={112} strokeWidth={1.1} />
+                {/* Formula accents */}
+                <div className="pointer-events-none absolute bottom-7 right-8 hidden gap-2 lg:flex">
+                  <span className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-cyan-100 backdrop-blur-md">A₁v₁ = A₂v₂</span>
+                  <span className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-cyan-100 backdrop-blur-md">Q = Av</span>
                 </div>
+                <div className="pointer-events-none absolute -bottom-20 left-0 h-36 w-full rounded-[50%] bg-cyan-300/10 blur-3xl" />
               </section>
 
               
