@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Waves,
@@ -32,7 +31,7 @@ export default function Auth({ onAuthSuccess }) {
 
     try {
       if (isRegister) {
-        const { data, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -44,17 +43,14 @@ export default function Auth({ onAuthSuccess }) {
 
         if (error) throw error;
 
-         else {
-          setMessage(
-            "Registrasi berhasil. Silakan periksa email untuk konfirmasi akun."
-          );
-        }
+        setMessage(
+          "Registrasi berhasil. Silakan periksa email untuk konfirmasi akun."
+        );
       } else {
-        const { data, error } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
 
         if (error) throw error;
 
@@ -74,21 +70,20 @@ export default function Auth({ onAuthSuccess }) {
       <div className="auth-decoration auth-decoration-two" />
 
       <div className="auth-container">
-
         <div className="auth-brand">
           <div className="auth-logo">
             <Waves size={34} />
           </div>
 
-          <h1>ASAS KONTINUITAS</h1>
-          <p>LEARNING MANAGEMENT SYSTEM</p>
+          <h1>CONTIFLOW</h1>
+          <p>DIGITAL PHYSICS LEARNING</p>
 
           <div className="auth-illustration">
             <Waves size={100} strokeWidth={1.2} />
-            <h2>Belajar Fisika Lebih Interaktif</h2>
+            <h2>Explore Physics. Experience Science.</h2>
             <p>
-              Jelajahi konsep fisika, lakukan eksperimen,
-              dan tingkatkan pemahaman Anda.
+              Belajar fisika lebih interaktif melalui eksplorasi konsep,
+              simulasi, dan eksperimen.
             </p>
           </div>
         </div>
@@ -98,9 +93,7 @@ export default function Auth({ onAuthSuccess }) {
             <span>SELAMAT DATANG</span>
 
             <h2>
-              {isRegister
-                ? "Buat Akun Siswa"
-                : "Masuk ke Akun Anda"}
+              {isRegister ? "Buat Akun Siswa" : "Masuk ke Akun Anda"}
             </h2>
 
             <p>
@@ -111,7 +104,6 @@ export default function Auth({ onAuthSuccess }) {
           </div>
 
           <form onSubmit={handleSubmit}>
-
             {isRegister && (
               <div className="auth-input-group">
                 <label>Nama Lengkap</label>
@@ -158,13 +150,10 @@ export default function Auth({ onAuthSuccess }) {
                 <button
                   type="button"
                   className="auth-eye"
-                  onClick={() =>
-                    setShowPassword(!showPassword)
-                  }
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                 >
-                  {showPassword
-                    ? <EyeOff size={19} />
-                    : <Eye size={19} />}
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </div>
             </div>
@@ -182,18 +171,19 @@ export default function Auth({ onAuthSuccess }) {
                       return;
                     }
 
-                    const { error } =
-                      await supabase.auth.resetPasswordForEmail(
-                        email,
-                        {
-                          redirectTo: window.location.origin
-                        }
-                      );
+                    const { error } = await supabase.auth.resetPasswordForEmail(
+                      email,
+                      {
+                        redirectTo: window.location.origin
+                      }
+                    );
 
                     if (error) setError(error.message);
-                    else setMessage(
-                      "Link pemulihan password dikirim jika email terdaftar."
-                    );
+                    else {
+                      setMessage(
+                        "Link pemulihan password dikirim jika email terdaftar."
+                      );
+                    }
                   }}
                 >
                   Lupa Password?
@@ -201,13 +191,8 @@ export default function Auth({ onAuthSuccess }) {
               </div>
             )}
 
-            {error && (
-              <div className="auth-error">{error}</div>
-            )}
-
-            {message && (
-              <div className="auth-success">{message}</div>
-            )}
+            {error && <div className="auth-error">{error}</div>}
+            {message && <div className="auth-success">{message}</div>}
 
             <button
               type="submit"
@@ -226,9 +211,7 @@ export default function Auth({ onAuthSuccess }) {
           </form>
 
           <div className="auth-switch">
-            {isRegister
-              ? "Sudah memiliki akun?"
-              : "Belum memiliki akun?"}
+            {isRegister ? "Sudah memiliki akun?" : "Belum memiliki akun?"}
 
             <button
               type="button"
@@ -243,9 +226,9 @@ export default function Auth({ onAuthSuccess }) {
           </div>
 
           <div className="auth-footer">
-            © 2026 ASAS KONTINUITAS
+            © 2026 CONTIFLOW
             <br />
-            Learning Management System
+            DIGITAL PHYSICS LEARNING
           </div>
         </div>
       </div>
