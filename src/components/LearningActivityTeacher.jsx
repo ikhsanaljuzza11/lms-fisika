@@ -14,7 +14,6 @@ import {
 const BUCKET = "learning-activity-images";
 
 const fields = [
-  { key: "concept_map", label: "Peta Konsep" },
   { key: "learning_outcomes", label: "Capaian Pembelajaran (CP)" },
   { key: "learning_objectives", label: "Tujuan Pembelajaran (TP)" },
   { key: "kktp", label: "KKTP" },
@@ -24,7 +23,6 @@ const fields = [
 ];
 
 const emptyForm = {
-  concept_map: "",
   learning_outcomes: "",
   learning_objectives: "",
   kktp: "",
@@ -60,7 +58,6 @@ export default function LearningActivityTeacher({ profile }) {
       setRecordId(activity.id);
 
       setForm({
-        concept_map: activity.concept_map || "",
         learning_outcomes: activity.learning_outcomes || "",
         learning_objectives: activity.learning_objectives || "",
         kktp: activity.kktp || "",

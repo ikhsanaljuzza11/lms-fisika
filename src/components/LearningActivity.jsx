@@ -1,8 +1,6 @@
-
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
-  Network,
   Target,
   ClipboardCheck,
   ListChecks,
@@ -17,7 +15,6 @@ import { supabase } from "../lib/supabase";
 
 const sections = [
   { id: "identitas", title: "Identitas Materi", icon: BookOpen },
-  { id: "concept_map", title: "Peta Konsep", icon: Network },
   { id: "learning_outcomes", title: "Capaian Pembelajaran", icon: Target },
   { id: "learning_objectives", title: "Tujuan Pembelajaran", icon: ListChecks },
   { id: "kktp", title: "KKTP", icon: ClipboardCheck },
@@ -133,7 +130,6 @@ export default function LearningActivity() {
     if (!current) return null;
 
     const text = activity?.[current.id] || "";
-    const images = activity?.images?.[current.id] || [];
 
     return (
       <>
