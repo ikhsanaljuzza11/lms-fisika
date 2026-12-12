@@ -336,14 +336,11 @@ export default function LearningActivityTeacher({ profile }) {
                   >
                     <img
                       src={image.url}
-                      alt={image.name || field.label}
+                      alt="Pratinjau gambar pembelajaran"
                       className="h-48 w-full object-contain bg-slate-50"
                     />
 
-                    <div className="flex items-center justify-between gap-2 p-3">
-                      <p className="truncate text-xs text-slate-600">
-                        {image.name || "Gambar pembelajaran"}
-                      </p>
+                    <div className="flex justify-end gap-2 p-3">
                       <button
                         type="button"
                         onClick={() => handleDeleteImage(field.key, imageIndex)}

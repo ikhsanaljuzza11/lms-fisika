@@ -73,7 +73,7 @@ export default function LearningActivity() {
           >
             <img
               src={image.url}
-              alt={image.name || "Gambar pembelajaran"}
+              alt="Gambar pembelajaran"
               className="max-h-80 w-full object-contain"
               loading="lazy"
             />
