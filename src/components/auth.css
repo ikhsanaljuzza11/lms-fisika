@@ -265,3 +265,172 @@
     padding: 35px 25px;
   }
 }
+
+/* =================================
+   CONTIFLOW BRAND IDENTITY
+================================= */
+
+.auth-page {
+  background: #EAF4FB;
+}
+
+.auth-brand {
+  background: linear-gradient(
+    145deg,
+    #102D55 0%,
+    #164A85 55%,
+    #16B8CE 120%
+  );
+  color: #FFFFFF;
+}
+
+.auth-logo {
+  width: 98px;
+  height: 98px;
+  border-radius: 25px;
+  background: #FFFFFF;
+  color: #102D55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.auth-brand h1 {
+  color: #FFFFFF;
+  font-size: 38px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  margin-top: 38px;
+  margin-bottom: 6px;
+}
+
+.auth-brand-subtitle {
+  color: #D5F3FA;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.auth-illustration {
+  margin-top: 150px;
+}
+
+.auth-wave-icon {
+  color: #16B8CE;
+  margin-bottom: 20px;
+}
+
+.auth-illustration h2 {
+  color: #FFFFFF;
+  font-size: clamp(27px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+
+.auth-illustration p {
+  color: #DCECF8;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 540px;
+  margin-top: 12px;
+}
+
+.auth-brand-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 35px;
+  color: #BCECF3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.auth-footer-dot {
+  color: #16B8CE;
+}
+
+/* FORM LOGIN */
+
+.auth-card {
+  background: #FFFFFF;
+}
+
+.auth-heading span {
+  color: #16AFC5;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.auth-heading h2 {
+  color: #102D55;
+}
+
+.auth-heading p {
+  color: #718096;
+}
+
+.auth-input-wrapper:focus-within {
+  border-color: #16B8CE;
+  box-shadow: 0 0 0 3px rgba(22, 184, 206, 0.12);
+}
+
+.auth-submit {
+  background: linear-gradient(
+    100deg,
+    #102D55,
+    #1676A8
+  );
+  transition: all 0.25s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: linear-gradient(
+    100deg,
+    #164A85,
+    #16B8CE
+  );
+  transform: translateY(-2px);
+}
+
+.auth-switch button,
+.auth-forgot button {
+  color: #129FB7;
+}
+
+.auth-switch button:hover,
+.auth-forgot button:hover {
+  color: #102D55;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .auth-illustration {
+    margin-top: 55px;
+  }
+
+  .auth-brand h1 {
+    font-size: 30px;
+  }
+
+  .auth-brand-subtitle {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .auth-illustration h2 {
+    font-size: 27px;
+  }
+
+  .auth-illustration p {
+    font-size: 14px;
+  }
+
+  .auth-brand-footer {
+    flex-wrap: wrap;
+    font-size: 9px;
+  }
+}
