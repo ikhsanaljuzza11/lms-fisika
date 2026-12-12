@@ -63,6 +63,7 @@ const navigation = [
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
       { name: "Presensi Siswa", icon: Users },
+      { name: "Penggunaan LMS", icon: BookOpen },
       { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
@@ -149,6 +150,7 @@ const adminNavigation = [
     items: [
       { name: "Dashboard", icon: LayoutDashboard },
       { name: "Presensi Siswa", icon: Users },
+      { name: "Penggunaan LMS", icon: BookOpen },
       { name: "Perencanaan Pembelajaran", icon: BookOpen },
     ],
   },
@@ -386,6 +388,143 @@ function GlosariumPage() {
   );
 }
 
+
+
+function PenggunaanLMSPage({ profile }) {
+  const isTeacher = profile?.role === "guru" || profile?.role === "admin";
+
+  const sections = [
+    {
+      title: "1. Masuk dan mengenal dashboard",
+      steps: [
+        "Login menggunakan akun yang telah terdaftar.",
+        "Kenali menu navigasi di sebelah kiri. Pilih menu sesuai kegiatan yang ingin dilakukan.",
+        "Dashboard menampilkan ringkasan pembelajaran, nilai asesmen, dan progres belajar.",
+      ],
+    },
+    {
+      title: "2. Presensi siswa",
+      steps: [
+        "Buka menu Presensi Siswa.",
+        "Ikuti instruksi presensi yang diberikan guru, misalnya dengan memindai kode QR jika tersedia.",
+        "Pastikan status kehadiran berhasil tercatat.",
+      ],
+    },
+    {
+      title: "3. Asesmen awal dan pre-test",
+      steps: [
+        "Buka menu Asesmen Awal, lalu pilih Asesmen Diagnostik atau Pre-test.",
+        "Baca petunjuk sebelum mulai mengerjakan.",
+        "Jawab seluruh pertanyaan dan ikuti tombol navigasi pada halaman asesmen.",
+        "Periksa hasil sesuai informasi yang ditampilkan setelah pengumpulan.",
+      ],
+    },
+    {
+      title: "4. Aktivitas pembelajaran Asas Kontinuitas",
+      steps: [
+        "Buka menu Aktivitas Pembelajaran.",
+        "Pelajari peta konsep, kasus dan permasalahan, serta video fenomena.",
+        "Baca Pertanyaan Pemantik, tuliskan jawaban pada kolom yang tersedia, lalu kirim jawaban.",
+        "Pelajari uraian materi. Jika tersedia PDF, buka langsung melalui penampil PDF di halaman LMS.",
+      ],
+    },
+    {
+      title: "5. Simulasi dan praktikum",
+      steps: [
+        "Buka Panduan Praktikum untuk membaca tujuan, alat dan bahan, serta langkah kerja.",
+        "Gunakan Simulasi PhET sesuai arahan pembelajaran.",
+        "Buka LKPD Digital untuk membaca lembar kerja dan mengerjakan tugas yang diberikan.",
+        "Gunakan Pengolahan Data untuk membantu mengolah hasil pengamatan, lalu buka Hasil Praktikum untuk melihat atau melengkapi hasil sesuai instruksi.",
+      ],
+    },
+    {
+      title: "6. Diskusi dan pertemuan virtual",
+      steps: [
+        "Gunakan Forum Diskusi untuk berdiskusi dengan guru dan teman.",
+        "Gunakan Diskusi Hasil Praktikum untuk membahas hasil eksperimen.",
+        "Gunakan Tanya Jawab untuk menyampaikan pertanyaan.",
+        "Periksa Jadwal Pertemuan dan buka menu Pertemuan Virtual ketika guru menyelenggarakan kelas daring.",
+      ],
+    },
+    {
+      title: "7. Post-test, remedial, dan pengayaan",
+      steps: [
+        "Setelah menyelesaikan pembelajaran, buka Post-test dan kerjakan sesuai petunjuk.",
+        "Perhatikan nilai dan umpan balik yang ditampilkan.",
+        "Jika diarahkan oleh sistem atau guru, lanjutkan ke Remedial atau Pengayaan.",
+      ],
+    },
+    {
+      title: "8. Memantau progres dan mengakhiri sesi",
+      steps: [
+        "Periksa ringkasan nilai dan progres pada Dashboard.",
+        "Baca Informasi Pembelajaran dan pengumuman dari guru secara berkala.",
+        "Setelah selesai menggunakan LMS, pilih Logout pada menu Akun.",
+      ],
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <section className="rounded-3xl bg-gradient-to-r from-blue-900 via-blue-700 to-cyan-600 p-7 text-white">
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl bg-white/15 p-3">
+            <BookOpen size={30} />
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-blue-100">
+              PUSAT BANTUAN CONTIFLOW
+            </p>
+            <h1 className="text-2xl font-extrabold">Panduan Penggunaan LMS</h1>
+          </div>
+        </div>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-50">
+          Panduan langkah demi langkah untuk menggunakan fitur pembelajaran
+          Asas Kontinuitas di CONTIFLOW. Ikuti urutan kegiatan sesuai arahan guru.
+        </p>
+        <p className="mt-3 text-xs text-blue-100">
+          Pengguna: {isTeacher ? "Guru / Admin" : "Siswa"}
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
+        <h2 className="font-bold text-blue-900">Alur penggunaan yang disarankan</h2>
+        <p className="mt-2 text-sm leading-relaxed text-blue-800">
+          Login → Dashboard dan Presensi → Asesmen Awal → Aktivitas Pembelajaran
+          → Simulasi dan Praktikum → Diskusi → Post-test → Monitoring Progres → Logout.
+        </p>
+      </section>
+
+      <div className="space-y-4">
+        {sections.map((section) => (
+          <section
+            key={section.title}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2 className="font-bold text-slate-800">{section.title}</h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
+              {section.steps.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+
+      {isTeacher && (
+        <section className="rounded-2xl border border-cyan-100 bg-cyan-50 p-5">
+          <h2 className="font-bold text-cyan-900">Catatan untuk guru dan admin</h2>
+          <p className="mt-2 text-sm leading-relaxed text-cyan-900">
+            Gunakan halaman pengelolaan materi dan aktivitas untuk memperbarui
+            konten sebelum siswa mengaksesnya. Periksa presensi, hasil pekerjaan,
+            diskusi, dan progres siswa secara berkala. Berikan instruksi serta
+            tenggat kegiatan melalui informasi pembelajaran.
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}
 
 function App({ profile, onLogout }) {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
@@ -672,7 +811,9 @@ const activeNavigation = isAdmin
 
         {/* PAGE */}
         <div className="p-4 md:p-8">
-          {activeMenu === "Presensi Siswa" ? (
+          {activeMenu === "Penggunaan LMS" ? (
+            <PenggunaanLMSPage profile={profile} />
+          ) : activeMenu === "Presensi Siswa" ? (
   <Attendance profile={profile} />
 ) : activeMenu === "Perencanaan Pembelajaran" ? (
   profile?.role === "guru" || profile?.role === "admin" ? (
