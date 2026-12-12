@@ -189,27 +189,42 @@ export default function DataProcessing({ profile }) {
     );
   }
 
-  const graphPoints = validResults.flatMap((row) => [
-    { area: row.A1, velocity: row.v1 },
-    { area: row.A2, velocity: row.v2 },
-  ]);
+  // Pisahkan data penampang 1 dan 2 agar masing-masing seri
+  // terhubung dengan garis sesuai urutan luas penampang.
+  const graphSeries = [
+    {
+      name: "Penampang 1",
+      color: "#2563eb",
+      points: validResults
+        .map((row) => ({ area: row.A1, velocity: row.v1 }))
+        .sort((a, b) => a.area - b.area),
+    },
+    {
+      name: "Penampang 2",
+      color: "#0ea5e9",
+      points: validResults
+        .map((row) => ({ area: row.A2, velocity: row.v2 }))
+        .sort((a, b) => a.area - b.area),
+    },
+  ];
 
-  const minX = graphPoints.length
-    ? Math.min(...graphPoints.map((p) => p.area))
-    : 0;
-
-  const maxX = graphPoints.length
-    ? Math.max(...graphPoints.map((p) => p.area))
-    : 1;
-
-  const maxY = graphPoints.length
-    ? Math.max(...graphPoints.map((p) => p.velocity))
-    : 1;
-
-  const chartPoints = graphPoints.map((point) => ({
-    x: 55 + ((point.area - minX) / (maxX - minX || 1)) * 410,
-    y: 240 - (point.velocity / (maxY || 1)) * 220,
+  const graphPoints = graphSeries.flatMap((series) => series.points);
+  const maxX = Math.max(1, ...graphPoints.map((point) => point.area));
+  const maxY = Math.max(1, ...graphPoints.map((point) => point.velocity));
+  const plot = { left: 68, right: 475, top: 22, bottom: 238 };
+  const xFor = (value) => plot.left + (value / maxX) * (plot.right - plot.left);
+  const yFor = (value) => plot.bottom - (value / maxY) * (plot.bottom - plot.top);
+  const xTicks = Array.from({ length: 6 }, (_, index) => (maxX * index) / 5);
+  const yTicks = Array.from({ length: 6 }, (_, index) => (maxY * index) / 5);
+  const chartSeries = graphSeries.map((series) => ({
+    ...series,
+    points: series.points.map((point) => ({
+      ...point,
+      x: xFor(point.area),
+      y: yFor(point.velocity),
+    })),
   }));
+  const tickLabel = (value) => Number(value.toPrecision(3)).toString();
 
   return (
     <div className="space-y-6">
@@ -427,55 +442,78 @@ export default function DataProcessing({ profile }) {
         {validResults.length >= 2 ? (
           <div className="overflow-x-auto">
             <svg
-              viewBox="0 0 500 290"
-              className="h-auto w-full min-w-[300px]"
+              viewBox="0 0 520 315"
+              className="h-auto w-full min-w-[320px]"
               role="img"
-              aria-label="Grafik hubungan luas penampang dan kecepatan"
+              aria-label="Grafik hubungan luas penampang dan kecepatan dengan garis penghubung data"
             >
-              <line x1="55" y1="20" x2="55" y2="240" stroke="#64748b" />
-              <line x1="55" y1="240" x2="475" y2="240" stroke="#64748b" />
+              {yTicks.map((tick, index) => {
+                const y = yFor(tick);
+                return (
+                  <g key={`y-${index}`}>
+                    <line x1={plot.left} y1={y} x2={plot.right} y2={y}
+                      stroke="#cbd5e1" strokeDasharray="4 5" />
+                    <text x={plot.left - 10} y={y + 4} textAnchor="end"
+                      fontSize="10" fill="#64748b">{tickLabel(tick)}</text>
+                  </g>
+                );
+              })}
 
-              {[0, 1, 2, 3, 4].map((i) => (
-                <line
-                  key={i}
-                  x1="55"
-                  y1={20 + i * 55}
-                  x2="465"
-                  y2={20 + i * 55}
-                  stroke="#e2e8f0"
-                  strokeDasharray="4 4"
-                />
+              {xTicks.map((tick, index) => {
+                const x = xFor(tick);
+                return (
+                  <g key={`x-${index}`}>
+                    <line x1={x} y1={plot.top} x2={x} y2={plot.bottom}
+                      stroke="#e2e8f0" strokeDasharray="4 5" />
+                    <text x={x} y={plot.bottom + 18} textAnchor="middle"
+                      fontSize="10" fill="#64748b">{tickLabel(tick)}</text>
+                  </g>
+                );
+              })}
+
+              <line x1={plot.left} y1={plot.top} x2={plot.left} y2={plot.bottom}
+                stroke="#475569" strokeWidth="1.5" />
+              <line x1={plot.left} y1={plot.bottom} x2={plot.right} y2={plot.bottom}
+                stroke="#475569" strokeWidth="1.5" />
+
+              {chartSeries.map((series) => (
+                <g key={series.name}>
+                  {series.points.length > 1 && (
+                    <polyline
+                      points={series.points.map((point) => `${point.x},${point.y}`).join(" ")}
+                      fill="none"
+                      stroke={series.color}
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+                  {series.points.map((point, index) => (
+                    <circle key={`${series.name}-${index}`} cx={point.x} cy={point.y}
+                      r="5.5" fill={series.color} stroke="#fff" strokeWidth="1.5">
+                      <title>{series.name}: A = {point.area}, v = {point.velocity}</title>
+                    </circle>
+                  ))}
+                </g>
               ))}
 
-              {chartPoints.map((point, index) => (
-                <circle
-                  key={index}
-                  cx={point.x}
-                  cy={point.y}
-                  r="6"
-                  fill={index % 2 === 0 ? "#2563eb" : "#0ea5e9"}
-                />
-              ))}
-
-              <text x="260" y="280" textAnchor="middle" fontSize="12" fill="#475569">
-                Luas Penampang (m²)
-              </text>
-
-              <text
-                x="15"
-                y="130"
-                textAnchor="middle"
-                fontSize="12"
-                fill="#475569"
-                transform="rotate(-90 15 130)"
-              >
+              <text x={(plot.left + plot.right) / 2} y="300" textAnchor="middle"
+                fontSize="12" fill="#475569">Luas Penampang (m²)</text>
+              <text x="17" y={(plot.top + plot.bottom) / 2} textAnchor="middle"
+                fontSize="12" fill="#475569"
+                transform={`rotate(-90 17 ${(plot.top + plot.bottom) / 2})`}>
                 Kecepatan (m/s)
               </text>
             </svg>
 
             <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-600">
-              <span>🔵 Penampang 1</span>
-              <span>🩵 Penampang 2</span>
+              {chartSeries.map((series) => (
+                <span key={series.name} className="inline-flex items-center gap-2">
+                  <span className="inline-block h-1 w-6 rounded"
+                    style={{ backgroundColor: series.color }} />
+                  {series.name}
+                </span>
+              ))}
             </div>
           </div>
         ) : (
