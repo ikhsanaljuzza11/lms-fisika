@@ -326,8 +326,29 @@ export default function LearningContentStudent() {
     if (saveError) {
       console.error("Gagal menyimpan jawaban pemantik:", saveError);
       setAnswerError("Jawaban gagal disimpan: " + saveError.message);
+      setAnswerSaving(false);
+      return;
+    }
+
+    // Tandai aktivitas materi selesai setelah jawaban Pertanyaan Pemantik berhasil disimpan.
+    // activity_key ini harus dipakai konsisten saat menghitung total aktivitas di Dashboard.
+    const { error: progressError } = await supabase
+      .from("student_progress")
+      .upsert(
+        {
+          user_id: studentId,
+          activity_key: "learning_content",
+          completed: true,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,activity_key" }
+      );
+
+    if (progressError) {
+      console.error("Jawaban tersimpan, tetapi progres gagal diperbarui:", progressError);
+      setAnswerMessage("Jawaban berhasil disimpan, tetapi progres belum berhasil diperbarui. Silakan coba kirim ulang.");
     } else {
-      setAnswerMessage("Jawaban berhasil dikirim dan tersimpan. Kamu masih dapat memperbaruinya.");
+      setAnswerMessage("Jawaban berhasil dikirim dan tersimpan. Aktivitas materi tercatat selesai.");
     }
     setAnswerSaving(false);
   }
