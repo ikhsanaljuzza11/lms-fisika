@@ -189,6 +189,12 @@ export default function LearningContentStudent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [fileError, setFileError] = useState("");
+  const [studentId, setStudentId] = useState(null);
+  const [promptAnswer, setPromptAnswer] = useState("");
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [answerSaving, setAnswerSaving] = useState(false);
+  const [answerMessage, setAnswerMessage] = useState("");
+  const [answerError, setAnswerError] = useState("");
 
   const loadContent = useCallback(async () => {
     setLoading(true);
@@ -212,6 +218,32 @@ export default function LearningContentStudent() {
       }
 
       setContent(data);
+
+      // Ambil identitas siswa dan jawaban Pertanyaan Pemantik yang pernah disimpan.
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const currentStudentId = authData?.user?.id || null;
+      setStudentId(currentStudentId);
+
+      if (currentStudentId) {
+        setAnswerLoading(true);
+        const { data: savedAnswer, error: answerFetchError } = await supabase
+          .from("prompt_answers")
+          .select("answer")
+          .eq("student_id", currentStudentId)
+          .eq("content_id", data.id)
+          .maybeSingle();
+
+        if (answerFetchError) {
+          console.error("Gagal memuat jawaban pemantik:", answerFetchError);
+          setAnswerError("Jawaban sebelumnya belum dapat dimuat. " + answerFetchError.message);
+        } else {
+          setPromptAnswer(savedAnswer?.answer || "");
+        }
+        setAnswerLoading(false);
+      } else {
+        setPromptAnswer("");
+      }
 
       // Bucket learning-content-pdf bersifat PUBLIC.
       // Gunakan URL publik agar sesuai dengan URL yang berhasil dibuka dari Supabase Storage.
@@ -259,6 +291,46 @@ export default function LearningContentStudent() {
   useEffect(() => {
     loadContent();
   }, [loadContent]);
+
+  async function savePromptAnswer(event) {
+    event.preventDefault();
+    setAnswerMessage("");
+    setAnswerError("");
+
+    if (!studentId) {
+      setAnswerError("Silakan login sebagai siswa terlebih dahulu untuk mengirim jawaban.");
+      return;
+    }
+    if (!content?.id) {
+      setAnswerError("Konten pertanyaan belum tersedia.");
+      return;
+    }
+    if (!promptAnswer.trim()) {
+      setAnswerError("Tuliskan jawaban terlebih dahulu sebelum mengirim.");
+      return;
+    }
+
+    setAnswerSaving(true);
+    const { error: saveError } = await supabase
+      .from("prompt_answers")
+      .upsert(
+        {
+          content_id: content.id,
+          student_id: studentId,
+          answer: promptAnswer.trim(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "student_id,content_id" }
+      );
+
+    if (saveError) {
+      console.error("Gagal menyimpan jawaban pemantik:", saveError);
+      setAnswerError("Jawaban gagal disimpan: " + saveError.message);
+    } else {
+      setAnswerMessage("Jawaban berhasil dikirim dan tersimpan. Kamu masih dapat memperbaruinya.");
+    }
+    setAnswerSaving(false);
+  }
 
   if (loading) {
     return (
@@ -402,6 +474,44 @@ export default function LearningContentStudent() {
             {content.prompt_text}
           </p>
           <ImageGallery images={content.prompt_images} />
+
+          <form onSubmit={savePromptAnswer} className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-4 md:p-5">
+            <label htmlFor="student-prompt-answer" className="mb-2 block text-sm font-bold text-slate-800">
+              Tuliskan Jawabanmu
+            </label>
+            <p className="mb-3 text-xs leading-relaxed text-slate-500">
+              Sampaikan pendapat atau jawaban berdasarkan pemahamanmu. Jawaban akan tersimpan dan dapat dibaca oleh guru.
+            </p>
+            <textarea
+              id="student-prompt-answer"
+              value={promptAnswer}
+              onChange={(event) => {
+                setPromptAnswer(event.target.value);
+                setAnswerMessage("");
+                setAnswerError("");
+              }}
+              rows={5}
+              maxLength={10000}
+              disabled={answerLoading || answerSaving || !studentId}
+              placeholder="Ketik jawabanmu di sini..."
+              className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-slate-400">{promptAnswer.length}/10000 karakter</span>
+              <button
+                type="submit"
+                disabled={answerLoading || answerSaving || !studentId || !promptAnswer.trim()}
+                className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {answerLoading ? "Memuat jawaban..." : answerSaving ? "Mengirim..." : "Kirim Jawaban"}
+              </button>
+            </div>
+            {!studentId && (
+              <p className="mt-3 text-xs text-amber-700">Login sebagai siswa diperlukan untuk mengirim jawaban.</p>
+            )}
+            {answerError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{answerError}</p>}
+            {answerMessage && <p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700">{answerMessage}</p>}
+          </form>
         </ContentSection>
       )}
 

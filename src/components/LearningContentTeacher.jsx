@@ -43,10 +43,59 @@ export default function LearningContentTeacher({ profile }) {
   const [uploading, setUploading] = useState({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [promptAnswers, setPromptAnswers] = useState([]);
+  const [answersLoading, setAnswersLoading] = useState(false);
+  const [answersError, setAnswersError] = useState("");
+
+  async function loadPromptAnswers() {
+    if (!recordId) {
+      setPromptAnswers([]);
+      return;
+    }
+
+    setAnswersLoading(true);
+    setAnswersError("");
+    const { data, error: fetchError } = await supabase
+      .from("prompt_answers")
+      .select("id, student_id, answer, created_at, updated_at")
+      .eq("content_id", recordId)
+      .order("updated_at", { ascending: false });
+
+    if (fetchError) {
+      setAnswersError("Jawaban siswa gagal dimuat: " + fetchError.message);
+      setPromptAnswers([]);
+      setAnswersLoading(false);
+      return;
+    }
+
+    const studentIds = [...new Set((data || []).map((item) => item.student_id).filter(Boolean))];
+    let profileMap = {};
+    if (studentIds.length) {
+      const { data: studentProfiles, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, display_name")
+        .in("id", studentIds);
+      if (profileError) {
+        console.error("Gagal mengambil profil siswa:", profileError);
+      } else {
+        profileMap = Object.fromEntries((studentProfiles || []).map((item) => [item.id, item.display_name]));
+      }
+    }
+
+    setPromptAnswers((data || []).map((item) => ({
+      ...item,
+      student_name: profileMap[item.student_id] || "Siswa",
+    })));
+    setAnswersLoading(false);
+  }
 
   useEffect(() => {
     loadContent();
   }, []);
+
+  useEffect(() => {
+    if (recordId) loadPromptAnswers();
+  }, [recordId]);
 
   async function loadContent() {
     setLoading(true);
@@ -598,6 +647,50 @@ export default function LearningContentTeacher({ profile }) {
           </button>
         </div>
       </form>
+
+      <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-800">Jawaban Siswa – Pertanyaan Pemantik</h2>
+            <p className="mt-1 text-sm text-slate-500">Daftar jawaban siswa untuk materi Asas Kontinuitas.</p>
+          </div>
+          <button
+            type="button"
+            onClick={loadPromptAnswers}
+            disabled={answersLoading || !recordId}
+            className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw size={16} />
+            {answersLoading ? "Memuat..." : "Perbarui Jawaban"}
+          </button>
+        </div>
+
+        {answersError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{answersError}</p>}
+        {answersLoading ? (
+          <p className="mt-5 text-sm text-slate-500">Memuat jawaban siswa...</p>
+        ) : promptAnswers.length === 0 ? (
+          <p className="mt-5 rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+            Belum ada siswa yang mengirim jawaban Pertanyaan Pemantik.
+          </p>
+        ) : (
+          <div className="mt-5 space-y-4">
+            {promptAnswers.map((item) => (
+              <article key={item.id} className="rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold text-slate-800">{item.student_name}</h3>
+                    <p className="mt-1 text-xs text-slate-400">Dikirim: {item.created_at ? new Date(item.created_at).toLocaleString("id-ID") : "—"}</p>
+                  </div>
+                  {item.updated_at && item.created_at && item.updated_at !== item.created_at && (
+                    <span className="text-xs text-blue-600">Diperbarui: {new Date(item.updated_at).toLocaleString("id-ID")}</span>
+                  )}
+                </div>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{item.answer}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
