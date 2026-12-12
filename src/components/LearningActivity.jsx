@@ -77,11 +77,6 @@ export default function LearningActivity() {
               className="max-h-80 w-full object-contain"
               loading="lazy"
             />
-            {image.name && (
-              <figcaption className="border-t bg-white p-3 text-xs text-slate-500">
-                {image.name}
-              </figcaption>
-            )}
           </figure>
         ))}
       </div>
