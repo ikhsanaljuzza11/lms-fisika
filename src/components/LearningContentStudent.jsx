@@ -8,6 +8,11 @@ import {
   AlertCircle,
   Download,
   Lightbulb,
+  Maximize2,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -56,30 +61,124 @@ function ContentSection({ title, icon: Icon, children }) {
 
 function ImageGallery({ images = [] }) {
   const validImages = images.filter((image) => image?.url);
+  const [activeImage, setActiveImage] = useState(null);
+  const [zoom, setZoom] = useState(1);
+
+  const openImage = (image) => {
+    setActiveImage(image);
+    setZoom(1);
+  };
+
+  const closeImage = () => {
+    setActiveImage(null);
+    setZoom(1);
+  };
+
+  useEffect(() => {
+    if (!activeImage) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeImage();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeImage]);
 
   if (!validImages.length) return null;
 
   return (
-    <div className="mt-4 grid gap-4 sm:grid-cols-2">
-      {validImages.map((image, index) => (
-        <figure
-          key={image.path || image.url || index}
-          className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+    <>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        {validImages.map((image, index) => (
+          <figure
+            key={image.path || image.url || index}
+            className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+          >
+            <img
+              src={image.url}
+              alt="Gambar materi pembelajaran"
+              className="max-h-80 w-full object-contain"
+              loading="lazy"
+            />
+            <button
+              type="button"
+              onClick={() => openImage(image)}
+              aria-label="Perbesar gambar"
+              title="Perbesar gambar"
+              className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+            >
+              <Maximize2 size={16} />
+              Perbesar
+            </button>
+          </figure>
+        ))}
+      </div>
+
+      {activeImage && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tampilan perbesar gambar"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeImage();
+          }}
         >
-          <img
-            src={image.url}
-            alt={image.name || "Gambar materi pembelajaran"}
-            className="max-h-80 w-full object-contain"
-            loading="lazy"
-          />
-          {image.name && (
-            <figcaption className="border-t bg-white p-2 text-xs text-slate-500">
-              {image.name}
-            </figcaption>
-          )}
-        </figure>
-      ))}
-    </div>
+          <div className="absolute right-4 top-4 flex items-center gap-2 rounded-xl bg-slate-900/90 p-2 shadow-xl">
+            <button
+              type="button"
+              onClick={() => setZoom((value) => Math.max(1, +(value - 0.25).toFixed(2)))}
+              disabled={zoom <= 1}
+              aria-label="Perkecil gambar"
+              title="Zoom out"
+              className="rounded-lg p-2 text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ZoomOut size={21} />
+            </button>
+            <span className="min-w-14 text-center text-sm font-semibold text-white">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoom((value) => Math.min(4, +(value + 0.25).toFixed(2)))}
+              disabled={zoom >= 4}
+              aria-label="Perbesar gambar"
+              title="Zoom in"
+              className="rounded-lg p-2 text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ZoomIn size={21} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              aria-label="Atur ulang ukuran"
+              title="Reset zoom"
+              className="rounded-lg p-2 text-white hover:bg-slate-700"
+            >
+              <RotateCcw size={19} />
+            </button>
+            <button
+              type="button"
+              onClick={closeImage}
+              aria-label="Tutup gambar"
+              title="Tutup"
+              className="rounded-lg p-2 text-white hover:bg-red-600"
+            >
+              <X size={22} />
+            </button>
+          </div>
+
+          <div className="flex h-full w-full items-center justify-center overflow-auto pt-16">
+            <img
+              src={activeImage.url}
+              alt="Gambar materi pembelajaran diperbesar"
+              draggable="false"
+              style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
+              className="max-h-full max-w-full select-none object-contain transition-transform duration-150"
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
