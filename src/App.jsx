@@ -587,7 +587,7 @@ const activeNavigation = isAdmin
   : navigation;
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
+    <div className="min-h-screen bg-[#EEF4FA] text-slate-800 selection:bg-cyan-100">
 
       {/* MOBILE BACKDROP */}
       {sidebarOpen && (
@@ -599,23 +599,24 @@ const activeNavigation = isAdmin
 
       {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 shadow-[8px_0_35px_rgba(16,45,85,0.04)]
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0`}
       >
 
         {/* LOGO */}
-        <div className="flex h-20 items-center justify-between border-b border-slate-100 px-5">
+        <div className="flex h-24 items-center justify-between border-b border-slate-100 px-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-blue-700 p-3 text-white">
-              <Waves size={25} />
+            <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#102D55] via-[#155A91] to-[#16B8CE] text-white shadow-lg shadow-cyan-900/15">
+              <Waves size={27} strokeWidth={2.4} />
+              <span className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-white/15" />
             </div>
 
             <div>
-              <h1 className="text-lg font-extrabold text-blue-800">
+              <h1 className="text-xl font-black tracking-tight text-[#102D55]">
                 CONTIFLOW
               </h1>
-              <p className="text-[9px] tracking-widest text-slate-400">
+              <p className="text-[9px] font-semibold tracking-[0.16em] text-slate-400">
                 DIGITAL PHYSICS LEARNING
               </p>
             </div>
@@ -731,8 +732,8 @@ const activeNavigation = isAdmin
 
 
         {/* SIDEBAR FOOTER */}
-        <div className="border-t border-slate-100 p-4">
-          <div className="rounded-xl bg-blue-50 p-3">
+        <div className="border-t border-slate-100 bg-white p-4">
+          <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-[#EEF8FF] to-[#E5F8FA] p-4">
             <div className="flex items-center gap-2 text-blue-800">
               <Atom size={20} />
               <span className="text-xs font-bold">
@@ -750,7 +751,7 @@ const activeNavigation = isAdmin
       <main className="min-h-screen md:ml-72">
 
         {/* HEADER */}
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl md:px-8">
 
           <div className="flex items-center gap-3">
             <button
@@ -798,7 +799,7 @@ const activeNavigation = isAdmin
         </header>
 
         {/* PAGE */}
-        <div className="p-4 md:p-8">
+        <div className="p-4 md:p-8 xl:p-9">
           {activeMenu === "Penggunaan LMS" ? (
             <PenggunaanLMSPage profile={profile} />
           ) : activeMenu === "Presensi Siswa" ? (
@@ -903,7 +904,7 @@ const activeNavigation = isAdmin
   <>
     {/* DASHBOARD ADMIN */}
     <section className="mb-8 rounded-3xl bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 p-8 text-white">
-      <p className="mb-3 text-xs font-semibold tracking-widest text-blue-100">
+      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold tracking-[0.22em] text-cyan-100 backdrop-blur">
         ADMINISTRATOR
       </p>
 
@@ -934,7 +935,7 @@ const activeNavigation = isAdmin
           return (
             <div
               key={item.title}
-              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_28px_rgba(16,45,85,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(16,45,85,0.09)]"
             >
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                 <Icon size={22} />
@@ -1030,48 +1031,50 @@ const activeNavigation = isAdmin
 ) : isDashboard ? (
   <>
     {/* WELCOME BANNER */}
-    <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 p-6 text-white md:p-9">
+    <section className="group relative mb-8 min-h-[330px] overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#102D55] via-[#164A85] to-[#087FA6] p-7 text-white shadow-[0_22px_55px_rgba(16,45,85,0.18)] md:min-h-[360px] md:p-10">
 
                 <div className="relative z-10 max-w-2xl">
-                  <p className="mb-3 text-xs font-semibold tracking-widest text-blue-100">
+                  <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold tracking-[0.22em] text-cyan-100 backdrop-blur">
                     SELAMAT DATANG
                   </p>
 
-                  <h1 className="mb-3 text-2xl font-extrabold leading-tight md:text-4xl">
+                  <h1 className="mb-4 max-w-2xl text-3xl font-black leading-[1.12] tracking-tight md:text-5xl">
                     Selamat Datang di
                     <br />
                     CONTIFLOW!
                   </h1>
 
-                  <p className="max-w-lg text-sm leading-relaxed text-blue-100">
+                  <p className="max-w-xl text-sm leading-7 text-blue-100 md:text-base">
                     Pelajari konsep fisika melalui materi interaktif,
                     eksperimen, pengolahan data, dan evaluasi pembelajaran.
                   </p>
 
                   <button
                     onClick={() => setActiveMenu("Perencanaan Pembelajaran")}
-                    className="mt-6 flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-800 hover:bg-blue-50"
+                    className="mt-7 inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-[#102D55] shadow-lg shadow-slate-950/10 transition duration-200 hover:-translate-y-1 hover:bg-cyan-50"
                   >
                     Mulai Belajar
                     <ArrowRight size={17} />
                   </button>
                 </div>
 
-                <div className="pointer-events-none absolute -right-10 -top-20 h-72 w-72 rounded-full border-[35px] border-white/10" />
+                <div className="pointer-events-none absolute -right-16 -top-28 h-[390px] w-[390px] rounded-full border-[48px] border-white/[0.07]" />
+                <div className="pointer-events-none absolute right-24 top-12 h-56 w-56 rounded-full border border-cyan-200/20" />
+                <div className="pointer-events-none absolute -right-10 bottom-[-150px] h-[390px] w-[520px] rotate-[-18deg] rounded-[50%] border-t-[2px] border-cyan-200/30 shadow-[0_-15px_45px_rgba(22,184,206,0.12)]" />
 
-                <div className="pointer-events-none absolute -bottom-28 right-20 h-72 w-72 rounded-full border-[35px] border-white/10" />
+                <div className="pointer-events-none absolute bottom-[-120px] right-[28%] h-64 w-64 rounded-full border-[35px] border-cyan-200/[0.07]" />
 
-                <Waves
-                  size={150}
-                  className="pointer-events-none absolute bottom-5 right-8 hidden text-white/20 md:block"
-                />
+                <div className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 flex-col gap-5 text-cyan-100/35 md:flex">
+                  <Atom size={74} strokeWidth={1.1} />
+                  <Waves size={112} strokeWidth={1.1} />
+                </div>
               </section>
 
               
 {/* STATISTICS - NILAI DAN PROGRES */}
 <section className="mb-9">
   <div className="mb-5">
-    <h2 className="text-lg font-bold">
+    <h2 className="text-xl font-extrabold tracking-tight text-[#102D55]">
       Ringkasan Pembelajaran
     </h2>
     <p className="mt-1 text-xs text-slate-400">
@@ -1079,10 +1082,10 @@ const activeNavigation = isAdmin
     </p>
   </div>
 
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
     {/* NILAI PRE-TEST */}
-    <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_28px_rgba(16,45,85,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(16,45,85,0.09)]">
       <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
         <ClipboardCheck size={21} />
       </div>
@@ -1099,7 +1102,7 @@ const activeNavigation = isAdmin
     </div>
 
     {/* NILAI POST-TEST */}
-    <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_28px_rgba(16,45,85,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(16,45,85,0.09)]">
       <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
         <GraduationCap size={21} />
       </div>
@@ -1116,7 +1119,7 @@ const activeNavigation = isAdmin
     </div>
 
     {/* PROGRES PEMBELAJARAN */}
-    <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_28px_rgba(16,45,85,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(16,45,85,0.09)]">
       <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
         <ChartNoAxesCombined size={21} />
       </div>
@@ -1142,7 +1145,7 @@ const activeNavigation = isAdmin
 
                 <div className="mb-5 flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg font-bold">
+                    <h2 className="text-xl font-extrabold tracking-tight text-[#102D55]">
                       Ruang Belajar
                     </h2>
                     <p className="mt-1 text-xs text-slate-400">
@@ -1161,8 +1164,8 @@ const activeNavigation = isAdmin
                 <div className="grid gap-5 lg:grid-cols-2">
 
                   {/* MATERIAL */}
-                  <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-                    <div className="flex h-36 items-center justify-center bg-gradient-to-br from-blue-100 to-blue-200">
+                  <div className="overflow-hidden rounded-[22px] border border-slate-200/70 bg-white shadow-[0_10px_30px_rgba(16,45,85,0.06)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(16,45,85,0.11)]">
+                    <div className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-[#DCEEFF] via-[#E7F5FB] to-[#C7F0F2]">
                       <BookOpen size={60} className="text-blue-700/70" />
                     </div>
 
@@ -1192,8 +1195,8 @@ const activeNavigation = isAdmin
                   </div>
 
                   {/* EXPERIMENT */}
-                  <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-                    <div className="flex h-36 items-center justify-center bg-gradient-to-br from-purple-100 to-blue-100">
+                  <div className="overflow-hidden rounded-[22px] border border-slate-200/70 bg-white shadow-[0_10px_30px_rgba(16,45,85,0.06)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(16,45,85,0.11)]">
+                    <div className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-[#E6E8FF] via-[#E7F5FB] to-[#C9EEF2]">
                       <FlaskConical size={60} className="text-purple-700/70" />
                     </div>
 
