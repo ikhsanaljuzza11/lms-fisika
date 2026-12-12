@@ -603,26 +603,40 @@ const activeNavigation = isAdmin
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0`}
       >
-        {/* LOGO CONTIFLOW */}
-        <div className="flex h-24 items-center justify-between border-b border-slate-100 px-5">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#102D55] via-[#087DAA] to-[#16B8CE] shadow-lg shadow-cyan-200">
-              <div className="absolute inset-1 rounded-xl border border-white/20" />
-              <svg viewBox="0 0 64 64" className="relative z-10 h-11 w-11" aria-label="Logo CONTIFLOW">
+        {/* LOGO KEMENTERIAN, UNIVERSITAS, DAN CONTIFLOW */}
+        <div className="flex h-24 items-center justify-between border-b border-slate-100 px-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            {/* Urutan logo: Tut Wuri Handayani terlebih dahulu, kemudian Universitas Sriwijaya */}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+              <img
+                src="/logo-tut-wuri-handayani.jpeg"
+                alt="Logo Tut Wuri Handayani"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+              <img
+                src="/logo-universitas-sriwijaya.jpeg"
+                alt="Logo Universitas Sriwijaya"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#102D55] via-[#087DAA] to-[#16B8CE] shadow-md shadow-cyan-200/70">
+              <div className="absolute inset-1 rounded-lg border border-white/20" />
+              <svg viewBox="0 0 64 64" className="relative z-10 h-9 w-9" aria-label="Logo CONTIFLOW">
                 <path d="M43 14H29C18 14 12 21 12 32s6 18 17 18h14" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
                 <path d="M21 25c4 0 4-4 8-4s4 4 8 4 4-4 8-4" fill="none" stroke="#67F3FF" strokeWidth="3.5" strokeLinecap="round" />
                 <path d="M21 34c4 0 4-4 8-4s4 4 8 4 4-4 8-4" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
                 <circle cx="48" cy="43" r="3" fill="#67F3FF" />
               </svg>
-              <span className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-cyan-300/30 blur-md" />
             </div>
-            <div>
-              <h1 className="text-xl font-black tracking-tight text-[#102D55]">CONTIFLOW</h1>
-              <p className="text-[9px] font-semibold tracking-[0.16em] text-slate-400">DIGITAL PHYSICS LEARNING</p>
+            <div className="min-w-0 pl-0.5">
+              <h1 className="whitespace-nowrap text-[17px] font-black tracking-tight text-[#102D55]">CONTIFLOW</h1>
+              <p className="whitespace-nowrap text-[7px] font-semibold tracking-[0.11em] text-slate-400">DIGITAL PHYSICS LEARNING</p>
             </div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="md:hidden" aria-label="Tutup menu">
-            <X size={22} />
+          <button onClick={() => setSidebarOpen(false)} className="ml-1 shrink-0 md:hidden" aria-label="Tutup menu">
+            <X size={20} />
           </button>
         </div>
 
