@@ -116,23 +116,9 @@ const navigation = [
     ],
   },
   {
-    title: "KELAS LIVE ZOOM",
-    items: [
-      { name: "Jadwal Pertemuan", icon: CalendarDays },
-      { name: "Link Zoom", icon: Video },
-      { name: "Informasi Pembelajaran", icon: FileText },
-    ],
-  },
-  {
     title: "MONITORING PEMBELAJARAN",
     items: [
       { name: "Progres Siswa", icon: ChartNoAxesCombined },
-    ],
-  },
-  {
-    title: "SUMBER BELAJAR",
-    items: [
-      { name: "Panduan LMS", icon: BookOpen },
     ],
   },
   {
