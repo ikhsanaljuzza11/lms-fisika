@@ -486,10 +486,10 @@ const activeNavigation = isAdmin
 
             <div>
               <h1 className="text-lg font-extrabold text-blue-800">
-                ASAS KONTINUITAS
+                CONTIFLOW
               </h1>
               <p className="text-[9px] tracking-widest text-slate-400">
-                LEARNING MANAGEMENT SYSTEM
+                DIGITAL PHYSICS LEARNING
               </p>
             </div>
           </div>
@@ -638,7 +638,7 @@ const activeNavigation = isAdmin
                 {activeMenu}
               </h2>
               <p className="text-[10px] text-slate-400">
-                Asas Kontinuitas / {activeMenu}
+                CONTIFLOW • Asas Kontinuitas / {activeMenu}
               </p>
             </div>
           </div>
@@ -780,7 +780,7 @@ const activeNavigation = isAdmin
 
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100">
         Kelola pengguna, kelas, materi, asesmen, dan aktivitas
-        pembelajaran pada LMS Asas Kontinuitas.
+        pembelajaran pada platform CONTIFLOW.
       </p>
     </section>
 
@@ -907,7 +907,7 @@ const activeNavigation = isAdmin
                   <h1 className="mb-3 text-2xl font-extrabold leading-tight md:text-4xl">
                     Selamat Datang di
                     <br />
-                    Asas Kontinuitas!
+                    CONTIFLOW!
                   </h1>
 
                   <p className="max-w-lg text-sm leading-relaxed text-blue-100">
@@ -1172,7 +1172,7 @@ const activeNavigation = isAdmin
 
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
                 Halaman {activeMenu} sudah tersedia dalam navigasi
-                Asas Kontinuitas. Fitur dan kontennya akan kita
+                CONTIFLOW. Fitur dan kontennya akan kita
                 bangun pada tahap berikutnya.
               </p>
 
@@ -1187,7 +1187,7 @@ const activeNavigation = isAdmin
 
           {/* FOOTER */}
           <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[11px] text-slate-400">
-            ASAS KONTINUITAS © 2026 | Learning Management System
+            CONTIFLOW © 2026 | Digital Physics Learning
           </footer>
 
         </div>
