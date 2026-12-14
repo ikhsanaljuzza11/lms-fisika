@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
@@ -16,9 +17,8 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-// Bucket PDF bersifat PUBLIC, jadi gunakan getPublicUrl().
+// Bucket penyimpanan
 const PDF_BUCKET = "learning-content-pdf";
-// Bucket video tetap menggunakan signed URL karena aksesnya dapat bersifat privat.
 const VIDEO_BUCKET = "learning-content-video";
 
 function getYoutubeEmbed(url) {
@@ -54,6 +54,7 @@ function ContentSection({ title, icon: Icon, children }) {
         </div>
         <h2 className="font-bold text-slate-800">{title}</h2>
       </div>
+
       <div className="p-5 md:p-6">{children}</div>
     </section>
   );
@@ -76,10 +77,13 @@ function ImageGallery({ images = [] }) {
 
   useEffect(() => {
     if (!activeImage) return undefined;
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape") closeImage();
     };
+
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeImage]);
 
@@ -99,6 +103,7 @@ function ImageGallery({ images = [] }) {
               className="max-h-80 w-full object-contain"
               loading="lazy"
             />
+
             <button
               type="button"
               onClick={() => openImage(image)}
@@ -126,7 +131,11 @@ function ImageGallery({ images = [] }) {
           <div className="absolute right-4 top-4 flex items-center gap-2 rounded-xl bg-slate-900/90 p-2 shadow-xl">
             <button
               type="button"
-              onClick={() => setZoom((value) => Math.max(1, +(value - 0.25).toFixed(2)))}
+              onClick={() =>
+                setZoom((value) =>
+                  Math.max(1, +(value - 0.25).toFixed(2))
+                )
+              }
               disabled={zoom <= 1}
               aria-label="Perkecil gambar"
               title="Zoom out"
@@ -134,12 +143,18 @@ function ImageGallery({ images = [] }) {
             >
               <ZoomOut size={21} />
             </button>
+
             <span className="min-w-14 text-center text-sm font-semibold text-white">
               {Math.round(zoom * 100)}%
             </span>
+
             <button
               type="button"
-              onClick={() => setZoom((value) => Math.min(4, +(value + 0.25).toFixed(2)))}
+              onClick={() =>
+                setZoom((value) =>
+                  Math.min(4, +(value + 0.25).toFixed(2))
+                )
+              }
               disabled={zoom >= 4}
               aria-label="Perbesar gambar"
               title="Zoom in"
@@ -147,6 +162,7 @@ function ImageGallery({ images = [] }) {
             >
               <ZoomIn size={21} />
             </button>
+
             <button
               type="button"
               onClick={() => setZoom(1)}
@@ -156,6 +172,7 @@ function ImageGallery({ images = [] }) {
             >
               <RotateCcw size={19} />
             </button>
+
             <button
               type="button"
               onClick={closeImage}
@@ -172,7 +189,10 @@ function ImageGallery({ images = [] }) {
               src={activeImage.url}
               alt="Gambar materi pembelajaran diperbesar"
               draggable="false"
-              style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
+              style={{
+                transform: `scale(${zoom})`,
+                transformOrigin: "center center",
+              }}
               className="max-h-full max-w-full select-none object-contain transition-transform duration-150"
             />
           </div>
@@ -219,34 +239,50 @@ export default function LearningContentStudent() {
 
       setContent(data);
 
-      // Ambil identitas siswa dan jawaban Pertanyaan Pemantik yang pernah disimpan.
-      const { data: authData, error: authError } = await supabase.auth.getUser();
+      // Mengambil identitas siswa
+      const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
       if (authError) throw authError;
+
       const currentStudentId = authData?.user?.id || null;
       setStudentId(currentStudentId);
 
+      // Mengambil jawaban pertanyaan pemantik
       if (currentStudentId) {
         setAnswerLoading(true);
-        const { data: savedAnswer, error: answerFetchError } = await supabase
-          .from("prompt_answers")
-          .select("answer")
-          .eq("student_id", currentStudentId)
-          .eq("content_id", data.id)
-          .maybeSingle();
+
+        const { data: savedAnswer, error: answerFetchError } =
+          await supabase
+            .from("prompt_answers")
+            .select("answer")
+            .eq("student_id", currentStudentId)
+            .eq("content_id", data.id)
+            .maybeSingle();
 
         if (answerFetchError) {
-          console.error("Gagal memuat jawaban pemantik:", answerFetchError);
-          setAnswerError("Jawaban sebelumnya belum dapat dimuat. " + answerFetchError.message);
+          console.error(
+            "Gagal memuat jawaban pemantik:",
+            answerFetchError
+          );
+
+          setAnswerError(
+            "Jawaban sebelumnya belum dapat dimuat. " +
+              answerFetchError.message
+          );
         } else {
           setPromptAnswer(savedAnswer?.answer || "");
         }
+
         setAnswerLoading(false);
       } else {
         setPromptAnswer("");
       }
 
-      // Bucket learning-content-pdf bersifat PUBLIC.
-      // Gunakan URL publik agar sesuai dengan URL yang berhasil dibuka dari Supabase Storage.
+      // ==========================================
+      // MEMUAT PDF DARI SUPABASE STORAGE
+      // ==========================================
+
       if (data.pdf_path) {
         const cleanPdfPath = String(data.pdf_path)
           .replace(/^\/+/, "")
@@ -259,30 +295,44 @@ export default function LearningContentStudent() {
         if (publicPdfData?.publicUrl) {
           setPdfUrl(publicPdfData.publicUrl);
         } else {
-          setFileError("URL PDF belum dapat dibuat. Periksa alamat file PDF di Supabase.");
+          setFileError(
+            "URL PDF belum dapat dibuat. Periksa alamat file PDF di Supabase."
+          );
         }
       }
 
-      // Video tetap memakai signed URL seperti pada kode sebelumnya.
-      if (data.video_path) {
-        const { data: videoData, error: videoError } =
-          await supabase.storage
-            .from(VIDEO_BUCKET)
-            .createSignedUrl(data.video_path, 3600);
+      // ==========================================
+      // MEMUAT VIDEO INTERAKTIF DARI BUCKET PUBLIC
+      // ==========================================
 
-        if (videoError) {
+      if (data.video_path) {
+        const cleanVideoPath = String(data.video_path)
+          .replace(/^\/+/, "")
+          .replace(new RegExp(`^${VIDEO_BUCKET}/`), "");
+
+        const { data: publicVideoData } = supabase.storage
+          .from(VIDEO_BUCKET)
+          .getPublicUrl(cleanVideoPath);
+
+        if (publicVideoData?.publicUrl) {
+          setVideoUrl(publicVideoData.publicUrl);
+        } else {
           setFileError((previous) =>
-            [previous, "Video belum dapat dibuka: " + videoError.message]
+            [
+              previous,
+              "URL Video belum dapat dibuat. Periksa lokasi file video di Supabase.",
+            ]
               .filter(Boolean)
               .join(" ")
           );
-        } else if (videoData?.signedUrl) {
-          setVideoUrl(videoData.signedUrl);
         }
       }
     } catch (err) {
       console.error("Gagal memuat konten siswa:", err);
-      setError("Konten pembelajaran gagal dimuat: " + err.message);
+
+      setError(
+        "Konten pembelajaran gagal dimuat: " + err.message
+      );
     } finally {
       setLoading(false);
     }
@@ -292,25 +342,37 @@ export default function LearningContentStudent() {
     loadContent();
   }, [loadContent]);
 
+  // ==========================================
+  // MENYIMPAN JAWABAN PERTANYAAN PEMANTIK
+  // ==========================================
+
   async function savePromptAnswer(event) {
     event.preventDefault();
+
     setAnswerMessage("");
     setAnswerError("");
 
     if (!studentId) {
-      setAnswerError("Silakan login sebagai siswa terlebih dahulu untuk mengirim jawaban.");
+      setAnswerError(
+        "Silakan login sebagai siswa terlebih dahulu untuk mengirim jawaban."
+      );
       return;
     }
+
     if (!content?.id) {
       setAnswerError("Konten pertanyaan belum tersedia.");
       return;
     }
+
     if (!promptAnswer.trim()) {
-      setAnswerError("Tuliskan jawaban terlebih dahulu sebelum mengirim.");
+      setAnswerError(
+        "Tuliskan jawaban terlebih dahulu sebelum mengirim."
+      );
       return;
     }
 
     setAnswerSaving(true);
+
     const { error: saveError } = await supabase
       .from("prompt_answers")
       .upsert(
@@ -320,18 +382,26 @@ export default function LearningContentStudent() {
           answer: promptAnswer.trim(),
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "student_id,content_id" }
+        {
+          onConflict: "student_id,content_id",
+        }
       );
 
     if (saveError) {
-      console.error("Gagal menyimpan jawaban pemantik:", saveError);
-      setAnswerError("Jawaban gagal disimpan: " + saveError.message);
+      console.error(
+        "Gagal menyimpan jawaban pemantik:",
+        saveError
+      );
+
+      setAnswerError(
+        "Jawaban gagal disimpan: " + saveError.message
+      );
+
       setAnswerSaving(false);
       return;
     }
 
-    // Tandai aktivitas materi selesai setelah jawaban Pertanyaan Pemantik berhasil disimpan.
-    // activity_key ini harus dipakai konsisten saat menghitung total aktivitas di Dashboard.
+    // Memperbarui progres pembelajaran
     const { error: progressError } = await supabase
       .from("student_progress")
       .upsert(
@@ -341,17 +411,32 @@ export default function LearningContentStudent() {
           completed: true,
           completed_at: new Date().toISOString(),
         },
-        { onConflict: "user_id,activity_key" }
+        {
+          onConflict: "user_id,activity_key",
+        }
       );
 
     if (progressError) {
-      console.error("Jawaban tersimpan, tetapi progres gagal diperbarui:", progressError);
-      setAnswerMessage("Jawaban berhasil disimpan, tetapi progres belum berhasil diperbarui. Silakan coba kirim ulang.");
+      console.error(
+        "Jawaban tersimpan, tetapi progres gagal diperbarui:",
+        progressError
+      );
+
+      setAnswerMessage(
+        "Jawaban berhasil disimpan, tetapi progres belum berhasil diperbarui. Silakan coba kirim ulang."
+      );
     } else {
-      setAnswerMessage("Jawaban berhasil dikirim dan tersimpan. Aktivitas materi tercatat selesai.");
+      setAnswerMessage(
+        "Jawaban berhasil dikirim dan tersimpan. Aktivitas materi tercatat selesai."
+      );
     }
+
     setAnswerSaving(false);
   }
+
+  // ==========================================
+  // TAMPILAN LOADING
+  // ==========================================
 
   if (loading) {
     return (
@@ -361,6 +446,10 @@ export default function LearningContentStudent() {
     );
   }
 
+  // ==========================================
+  // TAMPILAN ERROR
+  // ==========================================
+
   if (error) {
     return (
       <div className="rounded-2xl border border-red-100 bg-white p-8">
@@ -368,6 +457,7 @@ export default function LearningContentStudent() {
           <AlertCircle size={20} />
           <p className="text-sm">{error}</p>
         </div>
+
         <button
           onClick={loadContent}
           className="mt-4 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white"
@@ -378,11 +468,22 @@ export default function LearningContentStudent() {
     );
   }
 
+  // ==========================================
+  // JIKA MATERI BELUM TERSEDIA
+  // ==========================================
+
   if (!content) {
     return (
       <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-        <BookOpen size={42} className="mx-auto mb-3 text-slate-300" />
-        <h2 className="font-bold text-slate-800">Materi Belum Tersedia</h2>
+        <BookOpen
+          size={42}
+          className="mx-auto mb-3 text-slate-300"
+        />
+
+        <h2 className="font-bold text-slate-800">
+          Materi Belum Tersedia
+        </h2>
+
         <p className="mt-2 text-sm text-slate-500">
           Guru belum menyimpan konten pembelajaran.
         </p>
@@ -392,8 +493,13 @@ export default function LearningContentStudent() {
 
   const youtubeEmbed = getYoutubeEmbed(content.youtube_url);
 
+  // ==========================================
+  // TAMPILAN UTAMA SISWA
+  // ==========================================
+
   return (
     <div className="space-y-6">
+
       {/* HEADER */}
       <section className="rounded-3xl bg-gradient-to-r from-blue-900 to-blue-600 p-6 text-white md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -401,10 +507,12 @@ export default function LearningContentStudent() {
             <div className="rounded-xl bg-white/20 p-3">
               <BookOpen size={29} />
             </div>
+
             <div>
               <p className="text-xs font-semibold tracking-wider text-blue-100">
                 MATERI PEMBELAJARAN
               </p>
+
               <h1 className="mt-1 text-2xl font-bold">
                 {content.topic_title || "Asas Kontinuitas"}
               </h1>
@@ -427,6 +535,7 @@ export default function LearningContentStudent() {
         )}
       </section>
 
+      {/* PESAN KESALAHAN FILE */}
       {fileError && (
         <div className="rounded-xl bg-orange-50 p-4 text-sm text-orange-800">
           {fileError}
@@ -434,20 +543,29 @@ export default function LearningContentStudent() {
       )}
 
       {/* PETA KONSEP */}
-      {(content.concept_map_text || content.concept_map_images?.length > 0) && (
-        <ContentSection title="Peta Konsep Pembelajaran" icon={Network}>
+      {(content.concept_map_text ||
+        content.concept_map_images?.length > 0) && (
+        <ContentSection
+          title="Peta Konsep Pembelajaran"
+          icon={Network}
+        >
           {content.concept_map_text && (
             <p className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
               {content.concept_map_text}
             </p>
           )}
+
           <ImageGallery images={content.concept_map_images} />
         </ContentSection>
       )}
 
-      {/* KASUS */}
-      {(content.case_description || content.case_images?.length > 0) && (
-        <ContentSection title="Kasus dan Permasalahan" icon={Lightbulb}>
+      {/* KASUS DAN PERMASALAHAN */}
+      {(content.case_description ||
+        content.case_images?.length > 0) && (
+        <ContentSection
+          title="Kasus dan Permasalahan"
+          icon={Lightbulb}
+        >
           {content.case_title && (
             <h3 className="mb-3 font-bold text-slate-800">
               {content.case_title}
@@ -462,9 +580,12 @@ export default function LearningContentStudent() {
         </ContentSection>
       )}
 
-      {/* VIDEO YOUTUBE */}
+      {/* VIDEO FENOMENA YOUTUBE */}
       {content.youtube_url && (
-        <ContentSection title="Video Fenomena" icon={Video}>
+        <ContentSection
+          title="Video Fenomena"
+          icon={Video}
+        >
           {youtubeEmbed ? (
             <div className="aspect-video overflow-hidden rounded-xl bg-slate-900">
               <iframe
@@ -489,20 +610,34 @@ export default function LearningContentStudent() {
       )}
 
       {/* PERTANYAAN PEMANTIK */}
-      {(content.prompt_text || content.prompt_images?.length > 0) && (
-        <ContentSection title="Pertanyaan Pemantik" icon={Lightbulb}>
+      {(content.prompt_text ||
+        content.prompt_images?.length > 0) && (
+        <ContentSection
+          title="Pertanyaan Pemantik"
+          icon={Lightbulb}
+        >
           <p className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
             {content.prompt_text}
           </p>
+
           <ImageGallery images={content.prompt_images} />
 
-          <form onSubmit={savePromptAnswer} className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-4 md:p-5">
-            <label htmlFor="student-prompt-answer" className="mb-2 block text-sm font-bold text-slate-800">
+          <form
+            onSubmit={savePromptAnswer}
+            className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-4 md:p-5"
+          >
+            <label
+              htmlFor="student-prompt-answer"
+              className="mb-2 block text-sm font-bold text-slate-800"
+            >
               Tuliskan Jawabanmu
             </label>
+
             <p className="mb-3 text-xs leading-relaxed text-slate-500">
-              Sampaikan pendapat atau jawaban berdasarkan pemahamanmu. Jawaban akan tersimpan dan dapat dibaca oleh guru.
+              Sampaikan pendapat atau jawaban berdasarkan pemahamanmu.
+              Jawaban akan tersimpan dan dapat dibaca oleh guru.
             </p>
+
             <textarea
               id="student-prompt-answer"
               value={promptAnswer}
@@ -513,57 +648,110 @@ export default function LearningContentStudent() {
               }}
               rows={5}
               maxLength={10000}
-              disabled={answerLoading || answerSaving || !studentId}
+              disabled={
+                answerLoading ||
+                answerSaving ||
+                !studentId
+              }
               placeholder="Ketik jawabanmu di sini..."
               className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
             />
+
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-slate-400">{promptAnswer.length}/10000 karakter</span>
+              <span className="text-xs text-slate-400">
+                {promptAnswer.length}/10000 karakter
+              </span>
+
               <button
                 type="submit"
-                disabled={answerLoading || answerSaving || !studentId || !promptAnswer.trim()}
+                disabled={
+                  answerLoading ||
+                  answerSaving ||
+                  !studentId ||
+                  !promptAnswer.trim()
+                }
                 className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {answerLoading ? "Memuat jawaban..." : answerSaving ? "Mengirim..." : "Kirim Jawaban"}
+                {answerLoading
+                  ? "Memuat jawaban..."
+                  : answerSaving
+                    ? "Mengirim..."
+                    : "Kirim Jawaban"}
               </button>
             </div>
+
             {!studentId && (
-              <p className="mt-3 text-xs text-amber-700">Login sebagai siswa diperlukan untuk mengirim jawaban.</p>
+              <p className="mt-3 text-xs text-amber-700">
+                Login sebagai siswa diperlukan untuk mengirim jawaban.
+              </p>
             )}
-            {answerError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{answerError}</p>}
-            {answerMessage && <p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700">{answerMessage}</p>}
+
+            {answerError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+              >
+                {answerError}
+              </p>
+            )}
+
+            {answerMessage && (
+              <p
+                role="status"
+                className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700"
+              >
+                {answerMessage}
+              </p>
+            )}
           </form>
         </ContentSection>
       )}
 
-      {/* MATERI */}
-      {(content.material_text || content.material_images?.length > 0) && (
-        <ContentSection title="Uraian Materi" icon={BookOpen}>
+      {/* URAIAN MATERI */}
+      {(content.material_text ||
+        content.material_images?.length > 0) && (
+        <ContentSection
+          title="Uraian Materi"
+          icon={BookOpen}
+        >
           <div className="whitespace-pre-wrap text-sm leading-8 text-slate-700">
             {content.material_text}
           </div>
+
           <ImageGallery images={content.material_images} />
         </ContentSection>
       )}
 
-      {/* PDF */}
+      {/* MODUL MATERI PDF */}
       {content.pdf_path && (
-        <ContentSection title="Modul Materi PDF" icon={FileText}>
+        <ContentSection
+          title="Modul Materi PDF"
+          icon={FileText}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
             <div className="flex items-center gap-3">
-              <FileText className="text-red-600" size={25} />
+              <FileText
+                className="text-red-600"
+                size={25}
+              />
+
               <div>
                 <p className="text-sm font-semibold text-slate-800">
                   {content.pdf_name || "Modul Pembelajaran"}
                 </p>
-                <p className="text-xs text-slate-500">Dokumen PDF</p>
+
+                <p className="text-xs text-slate-500">
+                  Dokumen PDF
+                </p>
               </div>
             </div>
 
             {pdfUrl && (
               <a
                 href={pdfUrl}
-                download={content.pdf_name || "Modul-Pembelajaran.pdf"}
+                download={
+                  content.pdf_name || "Modul-Pembelajaran.pdf"
+                }
                 className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
               >
                 <Download size={16} />
@@ -571,6 +759,7 @@ export default function LearningContentStudent() {
               </a>
             )}
           </div>
+
           {pdfUrl ? (
             <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
               <iframe
@@ -588,22 +777,33 @@ export default function LearningContentStudent() {
         </ContentSection>
       )}
 
-      {/* VIDEO INTERAKTIF - ruang video kedua, tepat di bawah PDF */}
-      <ContentSection title="Video Interaktif" icon={Video}>
+      {/* VIDEO INTERAKTIF */}
+      <ContentSection
+        title="Video Interaktif"
+        icon={Video}
+      >
         {content.video_path ? (
           videoUrl ? (
             <div>
               <video
+                key={videoUrl}
                 src={videoUrl}
                 controls
                 playsInline
                 preload="metadata"
                 className="aspect-video w-full rounded-xl bg-black"
+                onError={() => {
+                  setFileError(
+                    "Video ditemukan, tetapi browser gagal memutarnya. Periksa format dan file video di Supabase Storage."
+                  );
+                }}
               >
                 Browser Anda tidak mendukung pemutaran video.
               </video>
+
               <p className="mt-2 text-sm font-medium text-slate-700">
-                {content.video_name || "Video Interaktif Asas Kontinuitas"}
+                {content.video_name ||
+                  "Video Interaktif Asas Kontinuitas"}
               </p>
             </div>
           ) : (
@@ -614,10 +814,18 @@ export default function LearningContentStudent() {
         ) : (
           <div className="flex aspect-video items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
             <div>
-              <Video size={36} className="mx-auto mb-3 text-slate-400" />
-              <p className="font-semibold text-slate-700">Video Interaktif Belum Tersedia</p>
+              <Video
+                size={36}
+                className="mx-auto mb-3 text-slate-400"
+              />
+
+              <p className="font-semibold text-slate-700">
+                Video Interaktif Belum Tersedia
+              </p>
+
               <p className="mt-1 text-sm text-slate-500">
-                Guru akan menambahkan video pembelajaran di bagian ini. Video nantinya dapat diputar langsung di LMS.
+                Guru akan menambahkan video pembelajaran di bagian ini.
+                Video nantinya dapat diputar langsung di LMS.
               </p>
             </div>
           </div>
@@ -627,7 +835,8 @@ export default function LearningContentStudent() {
       {/* WAKTU PEMBARUAN */}
       {content.updated_at && (
         <p className="text-right text-xs text-slate-400">
-          Pembaruan terakhir: {new Date(content.updated_at).toLocaleString("id-ID")}
+          Pembaruan terakhir:{" "}
+          {new Date(content.updated_at).toLocaleString("id-ID")}
         </p>
       )}
     </div>
